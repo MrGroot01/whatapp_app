@@ -60,6 +60,7 @@ List<MediaEntry> parseMediaEntries(Object? value, String myUid) {
         time: time,
         isMe: isMe,
         url: (data['url'] ?? '').toString(),
+        imageBase64: (data['imageBase64'] ?? '').toString(),
         title: name,
       ));
     } else if (type == 'text') {

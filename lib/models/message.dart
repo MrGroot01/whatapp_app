@@ -1,5 +1,3 @@
-
-
 class Message {
   final String id;
   final String text;
@@ -9,8 +7,7 @@ class Message {
   final int status;
   final String type;
   final String url;
-  final String
-  imageBase64;
+  final String imageBase64;
   final String fileName;
   final bool forwarded;
   final String replyToId; // the message this one replies to
@@ -22,6 +19,9 @@ class Message {
   final String contactPhone;
   final String contactCountryCode;
   final int expireAtMs; // disappearing messages: 0 = never disappears
+  final List<String> pollOptions; // poll: the options
+  final bool pollMulti; // poll: can people pick many answers?
+  final Map<String, List<int>> pollVotes; // poll: account id -> option numbers
 
   Message({
     required this.id,
@@ -44,6 +44,9 @@ class Message {
     this.contactPhone = '',
     this.contactCountryCode = '',
     this.expireAtMs = 0,
+    this.pollOptions = const [],
+    this.pollMulti = false,
+    this.pollVotes = const {},
   });
 
   factory Message.fromMap(String id, Map<dynamic, dynamic> data, String myUid) {
@@ -55,6 +58,36 @@ class Message {
     if (rawReactions is Map) {
       rawReactions.forEach((key, value) {
         if (value != null) reactions[key.toString()] = value.toString();
+      });
+    }
+
+    // poll options (Firebase gives a List, or a Map when it is not in order)
+    final options = <String>[];
+    final rawOptions = data['pollOptions'];
+    if (rawOptions is List) {
+      for (final o in rawOptions) {
+        options.add((o ?? '').toString());
+      }
+    } else if (rawOptions is Map) {
+      final keys = rawOptions.keys.map((k) => k.toString()).toList()
+        ..sort((a, b) => (int.tryParse(a) ?? 0).compareTo(int.tryParse(b) ?? 0));
+      for (final k in keys) {
+        options.add((rawOptions[k] ?? '').toString());
+      }
+    }
+
+    // poll votes: "0,2" means this person chose option 0 and option 2
+    final votes = <String, List<int>>{};
+    final rawVotes = data['pollVotes'];
+    if (rawVotes is Map) {
+      rawVotes.forEach((uid, value) {
+        final chosen = value
+            .toString()
+            .split(',')
+            .map((s) => int.tryParse(s))
+            .whereType<int>()
+            .toList();
+        if (chosen.isNotEmpty) votes[uid.toString()] = chosen;
       });
     }
 
@@ -85,6 +118,9 @@ class Message {
       expireAtMs: data['expireAtMs'] is num
           ? (data['expireAtMs'] as num).toInt()
           : 0,
+      pollOptions: options,
+      pollMulti: data['pollMulti'] == true,
+      pollVotes: votes,
     );
   }
 }

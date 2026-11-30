@@ -1,5 +1,10 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:open_filex/open_filex.dart';
+import 'package:path_provider/path_provider.dart';
 import '../services/chat_media.dart';
 import '../core/app_icons.dart';
 import '../core/app_localization.dart';
@@ -39,6 +44,39 @@ class _ChatMediaScreenState extends State<ChatMediaScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _openDoc(MediaEntry e) async {
+    if (e.imageBase64.isEmpty) {
+      openExternal(context, e.url);
+      return;
+    }
+
+    final failText = context.l10n.couldNotOpenFile;
+    try {
+      final dir = await getTemporaryDirectory();
+      final rawName = e.title.isEmpty ? 'document' : e.title;
+      final safeName = rawName.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
+      final file = File('${dir.path}/${e.id}_$safeName');
+      if (!await file.exists()) {
+        await file.writeAsBytes(base64Decode(e.imageBase64));
+      }
+      final result = await OpenFilex.open(file.path);
+      debugPrint('Open doc result: ${result.type} ${result.message}');
+      if (result.type != ResultType.done && mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(content: Text('$failText (${result.type.name})')),
+          );
+      }
+    } catch (err) {
+      debugPrint('Open document failed: $err');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(failText)));
+    }
   }
 
   Color _fileColor(String name) {
@@ -178,7 +216,7 @@ class _ChatMediaScreenState extends State<ChatMediaScreen> {
             l.sharedBy(e.isMe ? l.you : widget.name, formatDate(e.time)),
             style: GoogleFonts.poppins(color: p.textSoft, fontSize: 12.5),
           ),
-          onTap: () => openExternal(context, e.url),
+          onTap: () => _openDoc(e),
         );
       },
     );

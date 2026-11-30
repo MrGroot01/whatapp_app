@@ -1048,6 +1048,12 @@ abstract class AppLocalizations {
   /// **'Location'**
   String get attachLocation;
 
+  /// No description provided for @attachSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get attachSchedule;
+
   /// No description provided for @locationComingSoon.
   ///
   /// In en, this message translates to:

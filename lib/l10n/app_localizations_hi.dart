@@ -560,6 +560,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get attachLocation => 'स्थान';
 
   @override
+  String get attachSchedule => 'शेड्यूल';
+
+  @override
   String get locationComingSoon => 'लोकेशन शेयरिंग जल्द आ रही है';
 
   @override

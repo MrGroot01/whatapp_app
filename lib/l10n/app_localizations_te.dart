@@ -566,6 +566,9 @@ class AppLocalizationsTe extends AppLocalizations {
   String get attachLocation => 'లొకేషన్';
 
   @override
+  String get attachSchedule => 'షెడ్యూల్';
+
+  @override
   String get locationComingSoon => 'లొకేషన్ షేరింగ్ త్వరలో వస్తోంది';
 
   @override

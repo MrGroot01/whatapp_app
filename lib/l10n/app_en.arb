@@ -196,6 +196,7 @@
     "attachGallery": "Gallery",
     "attachContact": "Contact",
     "attachLocation": "Location",
+    "attachSchedule": "Schedule",
     "locationComingSoon": "Location sharing is coming soon",
     "shareContactTitle": "Share contact",
     "forwardToTitle": "Forward to...",

@@ -28,6 +28,7 @@ dependencies:
   speech_to_text: ^7.5.0
   url_launcher: ^6.3.3
   file_picker: ^10.3.3
+  open_filex: ^4.7.0
   scrollable_positioned_list: ^0.3.8
   camera: ^0.12.1
   flutter_local_notifications: ^22.3.2

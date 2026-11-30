@@ -567,6 +567,9 @@ class AppLocalizationsMl extends AppLocalizations {
   String get attachLocation => 'ലൊക്കേഷൻ';
 
   @override
+  String get attachSchedule => 'ഷെഡ്യൂൾ';
+
+  @override
   String get locationComingSoon => 'ലൊക്കേഷൻ ഷെയറിംഗ് ഉടൻ വരുന്നു';
 
   @override

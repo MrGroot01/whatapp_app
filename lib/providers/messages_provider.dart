@@ -254,6 +254,8 @@ class MessagesProvider extends ChangeNotifier {
     }
   }
 
+
+
   Future<String?> reactTo(Message msg, String emoji) async {
     if (msg.status < 0) return AppText.l.waitUntilSent;
     if (myUid.isEmpty) return AppText.l.pleaseLogInAgain;
@@ -272,6 +274,8 @@ class MessagesProvider extends ChangeNotifier {
       return AppText.l.reactionFailed;
     }
   }
+
+
 
   @override
   void dispose() {

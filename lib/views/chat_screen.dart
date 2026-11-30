@@ -5,6 +5,8 @@ import 'call_screen.dart';
 import 'contact_info_screen.dart';
 import 'group_info_screen.dart';
 import 'chat_media_screen.dart';
+import 'package:open_filex/open_filex.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -28,6 +30,8 @@ import '../providers/composer_provider.dart';
 import '../providers/group_chat_provider.dart';
 import '../providers/messages_provider.dart';
 import '../providers/voice_input_provider.dart';
+import 'document_preview_screen.dart';
+import 'schedule_message_screen.dart';
 
 // Message moved to models/message.dart. This line keeps every file that
 // still imports it from chat_screen.dart working.
@@ -469,6 +473,38 @@ class _ChatScreenState extends State<ChatScreen> {
     snack(l.scheduledFor(_scheduleLabel(picked)));
   }
 
+  // the "Schedule" item of the attach menu: build the message by hand
+  // (title / text, emojis, photo, document, date and time)
+  Future<void> openScheduleComposer() async {
+    final l = context.l10n;
+    if (_myUid.isEmpty) {
+      snack(l.pleaseLogInAgain);
+      return;
+    }
+    closePanels();
+
+    final result = await Navigator.push<ScheduleResult>(
+      context,
+      MaterialPageRoute(builder: (_) => const ScheduleMessageScreen()),
+    );
+    if (result == null || !mounted) return;
+
+    final error = await _composer.scheduleCustom(
+      text: result.text,
+      imageFile: result.imageFile,
+      imageName: result.imageName,
+      docFile: result.docFile,
+      docName: result.docName,
+      when: result.when,
+    );
+    if (!mounted) return;
+    if (error != null) {
+      snack(error);
+      return;
+    }
+    snack(l.scheduledFor(_scheduleLabel(result.when)));
+  }
+
   // ---------- CALL ----------
   // Video call -> the in-app call screen (camera)
   // Voice call -> the phone's own dialer with the number already typed in
@@ -570,26 +606,55 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Future<void> pickDocument() async {
     final l = context.l10n;
-    String? path;
-    String name = '';
+    final docs = <PickedDoc>[];
     try {
-      final res = await FilePicker.platform.pickFiles();
+      final res = await FilePicker.platform.pickFiles(allowMultiple: true);
       if (res == null || res.files.isEmpty) return;
-      final picked = res.files.single;
-      path = picked.path;
-      name = picked.name;
+      for (final f in res.files) {
+        final path = f.path;
+        if (path == null) continue;
+        docs.add(
+          PickedDoc(name: f.name, path: path, size: await File(path).length()),
+        );
+      }
     } catch (e) {
       snack(l.couldNotPickDocument);
       return;
     }
-    if (path == null) return;
+    if (docs.isEmpty || !mounted) return;
 
-    final error = await _composer.sendDocument(File(path), name);
-    if (!mounted) return;
-    if (error != null) {
-      snack(error);
-      return;
+    final result = await Navigator.push<DocumentPreviewResult>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => DocumentPreviewScreen(
+          files: docs,
+          maxBytes: ComposerProvider.maxDocBytes,
+        ),
+      ),
+    );
+    if (result == null || !mounted) return;
+
+    // send every document, one after the other
+    for (final d in result.files) {
+      final error = await _composer.sendDocument(d.file, d.name);
+      if (!mounted) return;
+      if (error != null) {
+        snack(error);
+        return;
+      }
     }
+
+    // the caption goes as a normal text message right after the documents
+    final caption = result.caption.trim();
+    if (caption.isNotEmpty) {
+      final error = await _composer.sendMessage(caption);
+      if (!mounted) return;
+      if (error != null) {
+        snack(error);
+        return;
+      }
+    }
+
     scrollToBottom();
   }
 
@@ -599,6 +664,33 @@ class _ChatScreenState extends State<ChatScreen> {
     try {
       await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
     } catch (e) {
+      snack(l.couldNotOpenFile);
+    }
+  }
+
+  // opens a document: new ones are Base64 inside the message,
+  // old ones are a Storage url
+  Future<void> openFileMessage(Message msg) async {
+    final l = context.l10n;
+    if (msg.imageBase64.isEmpty) {
+      await openUrl(msg.url);
+      return;
+    }
+    try {
+      final dir = await getTemporaryDirectory();
+      final rawName = msg.fileName.isNotEmpty ? msg.fileName : msg.text;
+      final safeName = rawName.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
+      final file = File('${dir.path}/${msg.id}_$safeName');
+      if (!await file.exists()) {
+        await file.writeAsBytes(base64Decode(msg.imageBase64));
+      }
+      final result = await OpenFilex.open(file.path);
+      debugPrint('Open file result: ${result.type} ${result.message}');
+      if (result.type != ResultType.done) {
+        snack('${l.couldNotOpenFile} (${result.type.name})');
+      }
+    } catch (e) {
+      debugPrint('Open file failed: $e');
       snack(l.couldNotOpenFile);
     }
   }
@@ -1699,26 +1791,36 @@ class _ChatScreenState extends State<ChatScreen> {
     final l = context.l10n;
     final p = _p;
 
-    Widget item(IconData icon, String label, Color color, VoidCallback action) {
-      return GestureDetector(
+    // one round icon with its label (like WhatsApp)
+    Widget item(
+        BuildContext sheetContext,
+        IconData icon,
+        String label,
+        Color color,
+        VoidCallback action,
+        ) {
+      return InkWell(
+        borderRadius: BorderRadius.circular(12),
         onTap: () {
-          Navigator.pop(context);
+          Navigator.pop(sheetContext);
           action();
         },
         child: Column(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             CircleAvatar(
-              radius: 28,
+              radius: 26,
               backgroundColor: color,
-              child: Icon(icon, color: Colors.white, size: 28),
+              child: Icon(icon, color: Colors.white, size: 26),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Text(
               label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: GoogleFonts.poppins(
                 color: p.textSoft,
-                fontSize: 14,
+                fontSize: 13,
               ),
             ),
           ],
@@ -1728,49 +1830,83 @@ class _ChatScreenState extends State<ChatScreen> {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: p.card,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-      ),
+      backgroundColor: Colors.transparent, // so the card can float
+      elevation: 0,
+      barrierColor: Colors.black26,
       builder: (sheetContext) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-          child: Wrap(
-            alignment: WrapAlignment.spaceEvenly,
-            spacing: 24,
-            runSpacing: 22,
-            children: [
-              item(
-                AppIcons.attachDocument,
-                l.attachDocument,
-                AppColors.attachDocument,
-                pickDocument,
-              ),
-              item(
-                AppIcons.camera,
-                l.attachCamera,
-                AppColors.attachCamera,
-                pickFromCamera,
-              ),
-              item(
-                AppIcons.attachGallery,
-                l.attachGallery,
-                AppColors.attachGallery,
-                pickFromGallery,
-              ),
-              item(
-                AppIcons.attachContact,
-                l.attachContact,
-                AppColors.attachContact,
-                shareContact,
-              ),
-              item(
-                AppIcons.attachLocation,
-                l.attachLocation,
-                AppColors.attachLocation,
-                    () => snack(l.locationComingSoon),
-              ),
-            ],
+          // gap on left, right and bottom. The bottom gap keeps the card
+          // above the message box. Change 72 if you want it higher / lower.
+          padding: const EdgeInsets.fromLTRB(12, 0, 0, 72),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            decoration: BoxDecoration(
+              color: p.card,
+              borderRadius: BorderRadius.circular(22),
+              boxShadow: const [
+                BoxShadow(
+                  color: AppColors.shadow,
+                  blurRadius: 8,
+                  offset: Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                GridView.count(
+                  crossAxisCount: 3,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: 14,
+                  childAspectRatio: 1.3,
+                  children: [
+                    item(
+                      sheetContext,
+                      AppIcons.attachDocument,
+                      l.attachDocument,
+                      AppColors.attachDocument,
+                      pickDocument,
+                    ),
+                    item(
+                      sheetContext,
+                      AppIcons.camera,
+                      l.attachCamera,
+                      AppColors.attachCamera,
+                      pickFromCamera,
+                    ),
+                    item(
+                      sheetContext,
+                      AppIcons.attachGallery,
+                      l.attachGallery,
+                      AppColors.attachGallery,
+                      pickFromGallery,
+                    ),
+                    item(
+                      sheetContext,
+                      AppIcons.attachContact,
+                      l.attachContact,
+                      AppColors.attachContact,
+                      shareContact,
+                    ),
+                    item(
+                      sheetContext,
+                      AppIcons.attachLocation,
+                      l.attachLocation,
+                      AppColors.attachLocation,
+                          () => snack(l.locationComingSoon),
+                    ),
+                    item(
+                      sheetContext,
+                      Icons.schedule_send,
+                      l.attachSchedule, // was the hardcoded 'Schedule'
+                      const Color(0xFFFF9800),
+                      openScheduleComposer,
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -2122,7 +2258,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
     if (msg.type == 'file') {
       return InkWell(
-        onTap: () => openUrl(msg.url),
+        onTap: () => openFileMessage(msg),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

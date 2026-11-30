@@ -297,6 +297,7 @@ class AppStrings {
   static const String attachGallery = 'Gallery';
   static const String attachContact = 'Contact';
   static const String attachLocation = 'Location';
+  static const String attachSchedule = 'Schedule';
   static const String locationComingSoon =
       'Location sharing is coming soon';
 

@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:firebase_database/firebase_database.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 
 import '../core/app_text.dart';
@@ -138,6 +137,81 @@ class ComposerProvider extends ChangeNotifier {
     );
   }
 
+  // ---------- SCHEDULE A CUSTOM MESSAGE (text + photo + document) ----------
+  // text only        -> one text message
+  // photo (+ text)   -> one photo message, the text is its caption
+  // document         -> one extra message with the file
+  Future<String?> scheduleCustom({
+    required String text,
+    File? imageFile,
+    String imageName = '',
+    File? docFile,
+    String docName = '',
+    required DateTime when,
+  }) async {
+    if (myUid.isEmpty) return AppText.l.pleaseLogInAgain;
+    if (text.isEmpty && imageFile == null && docFile == null) {
+      return AppText.l.nothingToSend;
+    }
+
+    try {
+      // check the sizes first, so nothing is half scheduled
+      String? imageBase64;
+      if (imageFile != null) {
+        imageBase64 = base64Encode(await imageFile.readAsBytes());
+        if (imageBase64.length > 5 * 1024 * 1024) {
+          return AppText.l.imageTooLarge;
+        }
+      }
+      String? docBase64;
+      if (docFile != null) {
+        final bytes = await docFile.readAsBytes();
+        if (bytes.length > maxDocBytes) {
+          return 'File is too large (maximum 3 MB)';
+        }
+        docBase64 = base64Encode(bytes);
+      }
+
+      if (imageBase64 != null) {
+        await MessageSyncService.enqueue(
+          chatId: chatId,
+          data: _withReply({
+            'text': text,
+            'type': 'image',
+            'imageBase64': imageBase64,
+            'fileName': imageName,
+          }),
+          sendAt: when,
+        );
+      } else if (text.isNotEmpty) {
+        await MessageSyncService.enqueue(
+          chatId: chatId,
+          data: _withReply({'text': text, 'type': 'text'}),
+          sendAt: when,
+        );
+      }
+
+      if (docBase64 != null) {
+        await MessageSyncService.enqueue(
+          chatId: chatId,
+          data: _withReply({
+            'text': docName,
+            'type': 'file',
+            'fileName': docName,
+            'imageBase64': docBase64,
+          }),
+          sendAt: when,
+        );
+      }
+
+      clearReply();
+      return null;
+    } catch (e) {
+      debugPrint('Schedule custom failed: $e');
+      return AppText.l.couldNotScheduleMessage;
+    }
+  }
+
   Future<String?> _enqueueDraft(
       String text, {
         DateTime? sendAt,
@@ -214,6 +288,10 @@ class ComposerProvider extends ChangeNotifier {
     }
   }
 
+  // documents are saved inside Realtime Database as Base64 (free plan,
+  // no Firebase Storage). Limit: 3 MB.
+  static const int maxDocBytes = 3 * 1024 * 1024;
+
   Future<String?> sendDocument(File file, String name) async {
     if (myUid.isEmpty) return AppText.l.pleaseLogInAgain;
     if (MessageSyncService.connection.value != ConnState.online) {
@@ -224,11 +302,18 @@ class ComposerProvider extends ChangeNotifier {
     _notify();
 
     try {
+      final bytes = await file.readAsBytes();
+      if (bytes.length > maxDocBytes) {
+        // TODO: move this text into the ARB files
+        return 'File is too large (maximum 3 MB)';
+      }
+
       final message = <String, dynamic>{
         ..._withReply(<String, dynamic>{
           'text': name,
           'type': 'file',
           'fileName': name,
+          'imageBase64': base64Encode(bytes),
         }),
         'senderId': myUid,
         'timeMs': ServerValue.timestamp,
@@ -239,14 +324,6 @@ class ComposerProvider extends ChangeNotifier {
       if (after is num && after > 0) {
         message['expireAtMs'] = MessageSyncService.nowMs() + after.toInt();
       }
-
-      final ref = FirebaseStorage.instance.ref(
-        'chats/$chatId/'
-            '${DateTime.now().millisecondsSinceEpoch}_$name',
-      );
-
-      await ref.putFile(file);
-      message['url'] = await ref.getDownloadURL();
 
       final newMessageRef = _messagesRef.push();
       await newMessageRef.set(message);

@@ -571,6 +571,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attachLocation => 'Location';
 
   @override
+  String get attachSchedule => 'Schedule';
+
+  @override
   String get locationComingSoon => 'Location sharing is coming soon';
 
   @override

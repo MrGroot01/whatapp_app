@@ -570,6 +570,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get attachLocation => 'இடம்';
 
   @override
+  String get attachSchedule => 'திட்டமிடு';
+
+  @override
   String get locationComingSoon => 'இடப் பகிர்வு விரைவில் வருகிறது';
 
   @override

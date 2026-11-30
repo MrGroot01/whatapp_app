@@ -567,6 +567,9 @@ class AppLocalizationsKn extends AppLocalizations {
   String get attachLocation => 'ಸ್ಥಳ';
 
   @override
+  String get attachSchedule => 'ಶೆಡ್ಯೂಲ್';
+
+  @override
   String get locationComingSoon => 'ಸ್ಥಳ ಹಂಚಿಕೆ ಶೀಘ್ರದಲ್ಲೇ ಬರಲಿದೆ';
 
   @override
