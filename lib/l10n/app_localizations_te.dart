@@ -1589,4 +1589,63 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get themeDark => 'డార్క్';
+
+  @override
+  String get starMessage => 'సందేశాన్ని స్టార్ చేయండి';
+
+  @override
+  String get unstarMessage => 'స్టార్ తీసివేయండి';
+
+  @override
+  String get starredMessages => 'స్టార్ చేసిన సందేశాలు';
+
+  @override
+  String get messageStarred => 'సందేశాన్ని స్టార్ చేశారు';
+
+  @override
+  String get messageUnstarred => 'సందేశం స్టార్ తీసివేయబడింది';
+
+  @override
+  String get noStarredMessages => 'స్టార్ చేసిన సందేశాలు లేవు';
+
+  @override
+  String get noStarredMessagesHelp =>
+      'సందేశాన్ని నొక్కి ఉంచి, ఇక్కడ ఉంచడానికి స్టార్ చేయండి ఎంచుకోండి.';
+
+  @override
+  String get originalMessageNotFound => 'అసలు సందేశం ఇప్పుడు అందుబాటులో లేదు';
+
+  @override
+  String get starredMessagesSub => 'అన్ని చాట్‌లలో మీరు స్టార్ చేసిన సందేశాలు';
+
+  @override
+  String originalDeletedDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days రోజులు మిగిలి ఉన్నాయి',
+      one: '1 రోజు మిగిలి ఉంది',
+    );
+    return 'అసలు సందేశం తొలగించబడింది · $_temp0';
+  }
+
+  @override
+  String starredSelectedCount(int count) {
+    return '$count ఎంచుకున్నారు';
+  }
+
+  @override
+  String deleteStarredTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count స్టార్ చేసిన సందేశాలను తీసివేయాలా?',
+      one: '1 స్టార్ చేసిన సందేశాన్ని తీసివేయాలా?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteStarredBody =>
+      'ఇవి మీ స్టార్ జాబితా నుండి మాత్రమే తీసివేయబడతాయి. చాట్‌లోని సందేశాలు తొలగించబడవు.';
 }

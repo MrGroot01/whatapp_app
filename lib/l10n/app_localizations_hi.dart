@@ -1568,4 +1568,63 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get themeDark => 'डार्क';
+
+  @override
+  String get starMessage => 'संदेश स्टार करें';
+
+  @override
+  String get unstarMessage => 'संदेश से स्टार हटाएँ';
+
+  @override
+  String get starredMessages => 'स्टार किए गए संदेश';
+
+  @override
+  String get messageStarred => 'संदेश स्टार किया गया';
+
+  @override
+  String get messageUnstarred => 'संदेश का स्टार हटाया गया';
+
+  @override
+  String get noStarredMessages => 'कोई स्टार किया गया संदेश नहीं';
+
+  @override
+  String get noStarredMessagesHelp =>
+      'किसी संदेश को देर तक दबाएँ और उसे यहाँ रखने के लिए स्टार करें चुनें।';
+
+  @override
+  String get originalMessageNotFound => 'मूल संदेश अब उपलब्ध नहीं है';
+
+  @override
+  String get starredMessagesSub => 'सभी चैट में आपके स्टार किए गए संदेश';
+
+  @override
+  String originalDeletedDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days दिन शेष',
+      one: '1 दिन शेष',
+    );
+    return 'मूल संदेश हटाया गया · $_temp0';
+  }
+
+  @override
+  String starredSelectedCount(int count) {
+    return '$count चुने गए';
+  }
+
+  @override
+  String deleteStarredTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count स्टार किए गए संदेश हटाएँ?',
+      one: '1 स्टार किया गया संदेश हटाएँ?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteStarredBody =>
+      'ये केवल आपकी स्टार सूची से हटेंगे। चैट के संदेश नहीं हटेंगे।';
 }

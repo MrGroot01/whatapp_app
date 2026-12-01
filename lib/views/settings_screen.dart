@@ -11,6 +11,10 @@ import 'add_contact_action.dart';
 import 'language_screen.dart';
 import 'login_screen.dart';
 import 'profile_screen.dart';
+import '../models/starred_message.dart';
+import 'chat_screen.dart';
+import 'starred_messages_screen.dart';
+import '../services/starred_service.dart';
 
 // One row in the settings list
 class SettingsItem {
@@ -90,6 +94,36 @@ class _SettingsViewState extends State<_SettingsView> {
     );
   }
 
+  // all starred messages (individual and group chats)
+  void _openStarred() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => StarredMessagesScreen(
+          // tapping a message opens its chat, scrolled to that message
+          onOpen: (ctx, s) => _openChatAt(ctx, s),
+        ),
+      ),
+    );
+  }
+
+  void _openChatAt(BuildContext ctx, StarredMessage s) {
+    Navigator.push(
+      ctx,
+      MaterialPageRoute(
+        builder: (_) => ChatScreen(
+          name: s.chatName,
+          color: s.chatColor == 0 ? AppColors.emerald : Color(s.chatColor),
+          chatKey: s.chatKey,
+          phone: s.phone,
+          countryCode: s.countryCode,
+          isGroup: s.isGroup,
+          jumpToMessageId: s.messageId,
+        ),
+      ),
+    );
+  }
+
   // open the list of app languages
   void _openLanguage() {
     Navigator.push(
@@ -102,6 +136,7 @@ class _SettingsViewState extends State<_SettingsView> {
   VoidCallback? _actionFor(SettingsItem item) {
     if (item.id == 'language') return _openLanguage;
     if (item.id == 'theme') return _chooseTheme;
+    if (item.id == 'starred') return _openStarred;
     return null;
   }
 
@@ -221,6 +256,9 @@ class _SettingsViewState extends State<_SettingsView> {
     );
 
     if (shouldLogout != true || !mounted) return;
+
+    // stop syncing this account's starred messages
+    StarredService.stopSync();
 
     // push token removed + signed out (the provider does both, in order)
     await context.read<AccountProvider>().logout();
@@ -370,6 +408,12 @@ class _SettingsViewState extends State<_SettingsView> {
         AppIcons.settingsChats,
         l.chats,
         l.settingsChatsSub,
+      ),
+      SettingsItem(
+        AppIcons.starredMessages,
+        l.starredMessages,
+        l.starredMessagesSub,
+        id: 'starred',
       ),
       SettingsItem(
         AppIcons.settingsNotifications,

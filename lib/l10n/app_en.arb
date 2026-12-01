@@ -569,6 +569,24 @@
   "settingsTheme": "Theme",
   "chooseTheme": "Choose theme",
   "themeLight": "Light",
-  "themeDark": "Dark"
+  "themeDark": "Dark",
+
+    "starMessage": "Star message",
+    "unstarMessage": "Unstar message",
+    "starredMessages": "Starred messages",
+    "messageStarred": "Message starred",
+    "messageUnstarred": "Message unstarred",
+    "noStarredMessages": "No starred messages",
+    "noStarredMessagesHelp": "Long-press a message and tap Star message to keep it here.",
+    "originalMessageNotFound": "The original message is no longer available",
+    "starredMessagesSub": "Messages you starred in all chats",
+
+      "originalDeletedDaysLeft": "Original deleted · {days, plural, =1{1 day left} other{{days} days left}}",
+      "@originalDeletedDaysLeft": { "placeholders": { "days": { "type": "int" } } },
+        "starredSelectedCount": "{count} selected",
+        "@starredSelectedCount": { "placeholders": { "count": { "type": "int" } } },
+        "deleteStarredTitle": "{count, plural, =1{Remove 1 starred message?} other{Remove {count} starred messages?}}",
+        "@deleteStarredTitle": { "placeholders": { "count": { "type": "int" } } },
+        "deleteStarredBody": "They are removed from your starred list only. The messages in the chat are not deleted."
 }
 

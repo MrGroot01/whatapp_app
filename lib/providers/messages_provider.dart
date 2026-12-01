@@ -52,6 +52,9 @@ class MessagesProvider extends ChangeNotifier {
   List<Message> get messages => _messages;
   bool get loading => _loading;
   bool get loadError => _loadError;
+  // true once Firebase has answered and the "deleted at" note was read
+  // (before that, an empty list does not mean the messages are gone)
+  bool get hasServerData => _gotRemote && _clearedReady;
   int get disappearMs => _disappearMs;
 
   // called once when the chat screen opens

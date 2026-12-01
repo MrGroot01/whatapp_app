@@ -478,5 +478,21 @@
    "settingsTheme": "थीम",
    "chooseTheme": "थीम चुनें",
    "themeLight": "लाइट",
-   "themeDark": "डार्क"
+   "themeDark": "डार्क",
+
+     "starMessage": "संदेश स्टार करें",
+     "unstarMessage": "संदेश से स्टार हटाएँ",
+     "starredMessages": "स्टार किए गए संदेश",
+     "messageStarred": "संदेश स्टार किया गया",
+     "messageUnstarred": "संदेश का स्टार हटाया गया",
+     "noStarredMessages": "कोई स्टार किया गया संदेश नहीं",
+     "noStarredMessagesHelp": "किसी संदेश को देर तक दबाएँ और उसे यहाँ रखने के लिए स्टार करें चुनें।",
+     "originalMessageNotFound": "मूल संदेश अब उपलब्ध नहीं है",
+     "starredMessagesSub": "सभी चैट में आपके स्टार किए गए संदेश",
+
+       "originalDeletedDaysLeft": "मूल संदेश हटाया गया · {days, plural, =1{1 दिन शेष} other{{days} दिन शेष}}",
+
+         "starredSelectedCount": "{count} चुने गए",
+         "deleteStarredTitle": "{count, plural, =1{1 स्टार किया गया संदेश हटाएँ?} other{{count} स्टार किए गए संदेश हटाएँ?}}",
+         "deleteStarredBody": "ये केवल आपकी स्टार सूची से हटेंगे। चैट के संदेश नहीं हटेंगे।"
  }

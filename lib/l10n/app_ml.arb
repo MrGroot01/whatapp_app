@@ -477,5 +477,21 @@
   "settingsTheme": "തീം",
     "chooseTheme": "തീം തിരഞ്ഞെടുക്കുക",
     "themeLight": "ലൈറ്റ്",
-    "themeDark": "ഡാർക്ക്"
+    "themeDark": "ഡാർക്ക്",
+
+      "starMessage": "സന്ദേശം സ്റ്റാർ ചെയ്യുക",
+      "unstarMessage": "സ്റ്റാർ നീക്കുക",
+      "starredMessages": "സ്റ്റാർ ചെയ്ത സന്ദേശങ്ങൾ",
+      "messageStarred": "സന്ദേശം സ്റ്റാർ ചെയ്തു",
+      "messageUnstarred": "സന്ദേശത്തിന്റെ സ്റ്റാർ നീക്കി",
+      "noStarredMessages": "സ്റ്റാർ ചെയ്ത സന്ദേശങ്ങളില്ല",
+      "noStarredMessagesHelp": "ഒരു സന്ദേശം അമർത്തിപ്പിടിച്ച് ഇവിടെ സൂക്ഷിക്കാൻ സ്റ്റാർ ചെയ്യുക തിരഞ്ഞെടുക്കുക.",
+      "originalMessageNotFound": "യഥാർത്ഥ സന്ദേശം ഇപ്പോൾ ലഭ്യമല്ല",
+      "starredMessagesSub": "എല്ലാ ചാറ്റുകളിലും നിങ്ങൾ സ്റ്റാർ ചെയ്ത സന്ദേശങ്ങൾ",
+
+        "originalDeletedDaysLeft": "യഥാർത്ഥ സന്ദേശം ഇല്ലാതാക്കി · {days, plural, =1{1 ദിവസം ബാക്കി} other{{days} ദിവസം ബാക്കി}}",
+
+          "starredSelectedCount": "{count} തിരഞ്ഞെടുത്തു",
+          "deleteStarredTitle": "{count, plural, =1{1 സ്റ്റാർ ചെയ്ത സന്ദേശം നീക്കണോ?} other{{count} സ്റ്റാർ ചെയ്ത സന്ദേശങ്ങൾ നീക്കണോ?}}",
+          "deleteStarredBody": "ഇവ നിങ്ങളുടെ സ്റ്റാർ പട്ടികയിൽ നിന്ന് മാത്രമേ നീക്കൂ. ചാറ്റിലെ സന്ദേശങ്ങൾ ഇല്ലാതാകില്ല."
 }

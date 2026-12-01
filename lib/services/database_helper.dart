@@ -17,13 +17,14 @@ class DatabaseHelper {
 
     _db = await openDatabase(
       join(folder, 'whatsapp_app.db'),
-      version: 8,
+      version: 10,
       onCreate: (db, version) async {
         await _createUsersTable(db);
         await _createChatTables(db);
         await _createProfileTable(db);
         await _createOutboxTable(db);
         await _createContactsTable(db);
+        await _createStarredTable(db);
       },
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 3) {
@@ -68,10 +69,48 @@ class DatabaseHelper {
             // the column already exists (the outbox table was just created)
           }
         }
+        if (oldVersion < 9) {
+          await _createStarredTable(db);
+        }
+        if (oldVersion < 10) {
+          // when the original message of a star was found deleted
+          try {
+            await db.execute(
+              'ALTER TABLE starred_messages ADD COLUMN '
+                  'original_deleted_at INTEGER NOT NULL DEFAULT 0',
+            );
+          } catch (e) {
+            // the column already exists (the table was just created)
+          }
+        }
       },
     );
 
     return _db!;
+  }
+
+  static Future<void> _createStarredTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS starred_messages (
+        owner TEXT NOT NULL,
+        chat_id TEXT NOT NULL,
+        message_id TEXT NOT NULL,
+        chat_key TEXT NOT NULL,
+        is_group INTEGER NOT NULL DEFAULT 0,
+        chat_name TEXT NOT NULL DEFAULT '',
+        chat_color INTEGER NOT NULL DEFAULT 0,
+        phone TEXT NOT NULL DEFAULT '',
+        country_code TEXT NOT NULL DEFAULT '+91',
+        sender_id TEXT NOT NULL DEFAULT '',
+        sender_name TEXT NOT NULL DEFAULT '',
+        type TEXT NOT NULL DEFAULT 'text',
+        text TEXT NOT NULL DEFAULT '',
+        time_ms INTEGER NOT NULL DEFAULT 0,
+        starred_at INTEGER NOT NULL DEFAULT 0,
+        original_deleted_at INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (owner, chat_id, message_id)
+      )
+    ''');
   }
 
   // ---------- TABLE CREATION ----------

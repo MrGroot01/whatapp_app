@@ -476,5 +476,21 @@
   "settingsTheme": "தீம்",
     "chooseTheme": "தீமைத் தேர்ந்தெடுக்கவும்",
     "themeLight": "லைட்",
-    "themeDark": "டார்க்"
+    "themeDark": "டார்க்",
+
+      "starMessage": "செய்திக்கு நட்சத்திரமிடு",
+      "unstarMessage": "நட்சத்திரத்தை நீக்கு",
+      "starredMessages": "நட்சத்திரமிட்ட செய்திகள்",
+      "messageStarred": "செய்தி நட்சத்திரமிடப்பட்டது",
+      "messageUnstarred": "செய்தியின் நட்சத்திரம் நீக்கப்பட்டது",
+      "noStarredMessages": "நட்சத்திரமிட்ட செய்திகள் இல்லை",
+      "noStarredMessagesHelp": "ஒரு செய்தியை அழுத்திப் பிடித்து, இங்கே வைக்க நட்சத்திரமிடு என்பதைத் தேர்வுசெய்யவும்.",
+      "originalMessageNotFound": "அசல் செய்தி இப்போது கிடைக்கவில்லை",
+      "starredMessagesSub": "எல்லா அரட்டைகளிலும் நீங்கள் நட்சத்திரமிட்ட செய்திகள்",
+
+        "originalDeletedDaysLeft": "அசல் செய்தி நீக்கப்பட்டது · {days, plural, =1{1 நாள் மீதம்} other{{days} நாட்கள் மீதம்}}",
+
+          "starredSelectedCount": "{count} தேர்ந்தெடுக்கப்பட்டது",
+          "deleteStarredTitle": "{count, plural, =1{1 நட்சத்திரமிட்ட செய்தியை நீக்கவா?} other{{count} நட்சத்திரமிட்ட செய்திகளை நீக்கவா?}}",
+          "deleteStarredBody": "இவை உங்கள் நட்சத்திரப் பட்டியலிலிருந்து மட்டுமே நீக்கப்படும். அரட்டையில் உள்ள செய்திகள் நீக்கப்படாது."
 }

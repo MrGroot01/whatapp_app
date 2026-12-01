@@ -476,5 +476,21 @@
   "settingsTheme": "ಥೀಮ್",
   "chooseTheme": "ಥೀಮ್ ಆಯ್ಕೆಮಾಡಿ",
   "themeLight": "ಲೈಟ್",
-  "themeDark": "ಡಾರ್ಕ್"
+  "themeDark": "ಡಾರ್ಕ್",
+
+    "starMessage": "ಸಂದೇಶಕ್ಕೆ ಸ್ಟಾರ್ ಹಾಕಿ",
+    "unstarMessage": "ಸ್ಟಾರ್ ತೆಗೆಯಿರಿ",
+    "starredMessages": "ಸ್ಟಾರ್ ಮಾಡಿದ ಸಂದೇಶಗಳು",
+    "messageStarred": "ಸಂದೇಶಕ್ಕೆ ಸ್ಟಾರ್ ಹಾಕಲಾಗಿದೆ",
+    "messageUnstarred": "ಸಂದೇಶದ ಸ್ಟಾರ್ ತೆಗೆಯಲಾಗಿದೆ",
+    "noStarredMessages": "ಸ್ಟಾರ್ ಮಾಡಿದ ಸಂದೇಶಗಳಿಲ್ಲ",
+    "noStarredMessagesHelp": "ಸಂದೇಶವನ್ನು ಒತ್ತಿ ಹಿಡಿದು, ಇಲ್ಲಿ ಇಡಲು ಸ್ಟಾರ್ ಹಾಕಿ ಆಯ್ಕೆಮಾಡಿ.",
+    "originalMessageNotFound": "ಮೂಲ ಸಂದೇಶ ಈಗ ಲಭ್ಯವಿಲ್ಲ",
+    "starredMessagesSub": "ಎಲ್ಲಾ ಚಾಟ್‌ಗಳಲ್ಲಿ ನೀವು ಸ್ಟಾರ್ ಮಾಡಿದ ಸಂದೇಶಗಳು",
+
+      "originalDeletedDaysLeft": "ಮೂಲ ಸಂದೇಶ ಅಳಿಸಲಾಗಿದೆ · {days, plural, =1{1 ದಿನ ಬಾಕಿ} other{{days} ದಿನ ಬಾಕಿ}}",
+
+        "starredSelectedCount": "{count} ಆಯ್ಕೆಮಾಡಲಾಗಿದೆ",
+        "deleteStarredTitle": "{count, plural, =1{1 ಸ್ಟಾರ್ ಮಾಡಿದ ಸಂದೇಶವನ್ನು ತೆಗೆಯುವುದೇ?} other{{count} ಸ್ಟಾರ್ ಮಾಡಿದ ಸಂದೇಶಗಳನ್ನು ತೆಗೆಯುವುದೇ?}}",
+        "deleteStarredBody": "ಇವು ನಿಮ್ಮ ಸ್ಟಾರ್ ಪಟ್ಟಿಯಿಂದ ಮಾತ್ರ ತೆಗೆಯಲಾಗುತ್ತವೆ. ಚಾಟ್‌ನ ಸಂದೇಶಗಳು ಅಳಿಸಲ್ಪಡುವುದಿಲ್ಲ."
 }

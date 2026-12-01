@@ -1587,4 +1587,64 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get themeDark => 'டார்க்';
+
+  @override
+  String get starMessage => 'செய்திக்கு நட்சத்திரமிடு';
+
+  @override
+  String get unstarMessage => 'நட்சத்திரத்தை நீக்கு';
+
+  @override
+  String get starredMessages => 'நட்சத்திரமிட்ட செய்திகள்';
+
+  @override
+  String get messageStarred => 'செய்தி நட்சத்திரமிடப்பட்டது';
+
+  @override
+  String get messageUnstarred => 'செய்தியின் நட்சத்திரம் நீக்கப்பட்டது';
+
+  @override
+  String get noStarredMessages => 'நட்சத்திரமிட்ட செய்திகள் இல்லை';
+
+  @override
+  String get noStarredMessagesHelp =>
+      'ஒரு செய்தியை அழுத்திப் பிடித்து, இங்கே வைக்க நட்சத்திரமிடு என்பதைத் தேர்வுசெய்யவும்.';
+
+  @override
+  String get originalMessageNotFound => 'அசல் செய்தி இப்போது கிடைக்கவில்லை';
+
+  @override
+  String get starredMessagesSub =>
+      'எல்லா அரட்டைகளிலும் நீங்கள் நட்சத்திரமிட்ட செய்திகள்';
+
+  @override
+  String originalDeletedDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days நாட்கள் மீதம்',
+      one: '1 நாள் மீதம்',
+    );
+    return 'அசல் செய்தி நீக்கப்பட்டது · $_temp0';
+  }
+
+  @override
+  String starredSelectedCount(int count) {
+    return '$count தேர்ந்தெடுக்கப்பட்டது';
+  }
+
+  @override
+  String deleteStarredTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count நட்சத்திரமிட்ட செய்திகளை நீக்கவா?',
+      one: '1 நட்சத்திரமிட்ட செய்தியை நீக்கவா?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteStarredBody =>
+      'இவை உங்கள் நட்சத்திரப் பட்டியலிலிருந்து மட்டுமே நீக்கப்படும். அரட்டையில் உள்ள செய்திகள் நீக்கப்படாது.';
 }

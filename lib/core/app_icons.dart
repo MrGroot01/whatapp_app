@@ -105,6 +105,12 @@ class AppIcons {
   static const IconData selected = Icons.check_circle;
   static const IconData notSelected = Icons.circle_outlined;
 
+  // starred messages
+  static const IconData starMessage = Icons.star_border_rounded;
+  static const IconData unstarMessage = Icons.star_rounded;
+  static const IconData starredMessages = Icons.star_border_rounded;
+  static const IconData starredBadge = Icons.star_rounded;
+
 
   // ---------- PROFILE ----------
   static const IconData locked = Icons.lock_outline;
