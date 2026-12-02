@@ -1648,4 +1648,50 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get deleteStarredBody =>
       'ఇవి మీ స్టార్ జాబితా నుండి మాత్రమే తీసివేయబడతాయి. చాట్‌లోని సందేశాలు తొలగించబడవు.';
+
+  @override
+  String get archive => 'ఆర్కైవ్ చేయి';
+
+  @override
+  String get unarchive => 'ఆర్కైవ్ నుండి తీసివేయి';
+
+  @override
+  String get archived => 'ఆర్కైవ్ చేసినవి';
+
+  @override
+  String get chatArchived => 'చాట్ ఆర్కైవ్ చేయబడింది';
+
+  @override
+  String chatsArchived(int count) {
+    return '$count చాట్‌లు ఆర్కైవ్ చేయబడ్డాయి';
+  }
+
+  @override
+  String get chatUnarchived => 'చాట్ ఆర్కైవ్ నుండి తీసివేయబడింది';
+
+  @override
+  String chatsUnarchived(int count) {
+    return '$count చాట్‌లు ఆర్కైవ్ నుండి తీసివేయబడ్డాయి';
+  }
+
+  @override
+  String get couldNotArchive =>
+      'ఆర్కైవ్ చేయలేకపోయాం. మీ ఇంటర్నెట్‌ను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.';
+
+  @override
+  String get couldNotUnarchive =>
+      'ఆర్కైవ్ నుండి తీసివేయలేకపోయాం. మీ ఇంటర్నెట్‌ను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.';
+
+  @override
+  String get noArchivedChats => 'ఆర్కైవ్ చేసిన చాట్‌లు లేవు';
+
+  @override
+  String get noArchivedChatsHelp =>
+      'మీరు ఆర్కైవ్ చేసిన చాట్‌లు ఇక్కడ ఉంటాయి. కొత్త సందేశం వచ్చినా అవి ప్రధాన జాబితాకు తిరిగి రావు.';
+
+  @override
+  String get archivedUnreadLabel => 'ఆర్కైవ్ చేసిన చాట్‌లలో చదవని సందేశాలు';
+
+  @override
+  String get newBadge => 'కొత్తది';
 }

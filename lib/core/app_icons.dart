@@ -37,6 +37,8 @@ class AppIcons {
   static const IconData close = Icons.close;
   static const IconData tasks = Icons.task_alt;
   static const IconData deleteChat = Icons.delete_outline;
+  static const IconData archive = Icons.archive_outlined;
+  static const IconData unarchive = Icons.unarchive_outlined;
   static const IconData newChat = Icons.add_comment;
   static const IconData group = Icons.group;
   static const IconData addGroup = Icons.group_add;

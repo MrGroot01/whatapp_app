@@ -2913,6 +2913,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'They are removed from your starred list only. The messages in the chat are not deleted.'**
   String get deleteStarredBody;
+
+  /// No description provided for @archive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get archive;
+
+  /// No description provided for @unarchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Unarchive'**
+  String get unarchive;
+
+  /// No description provided for @archived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get archived;
+
+  /// No description provided for @chatArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat archived'**
+  String get chatArchived;
+
+  /// No description provided for @chatsArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} chats archived'**
+  String chatsArchived(int count);
+
+  /// No description provided for @chatUnarchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat unarchived'**
+  String get chatUnarchived;
+
+  /// No description provided for @chatsUnarchived.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} chats unarchived'**
+  String chatsUnarchived(int count);
+
+  /// No description provided for @couldNotArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not archive. Check your internet and try again.'**
+  String get couldNotArchive;
+
+  /// No description provided for @couldNotUnarchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not unarchive. Check your internet and try again.'**
+  String get couldNotUnarchive;
+
+  /// No description provided for @noArchivedChats.
+  ///
+  /// In en, this message translates to:
+  /// **'No archived chats'**
+  String get noArchivedChats;
+
+  /// No description provided for @noArchivedChatsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Chats you archive are kept here. New messages do not move them back to your main list.'**
+  String get noArchivedChatsHelp;
+
+  /// No description provided for @archivedUnreadLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread messages in archived chats'**
+  String get archivedUnreadLabel;
+
+  /// No description provided for @newBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get newBadge;
 }
 
 class _AppLocalizationsDelegate

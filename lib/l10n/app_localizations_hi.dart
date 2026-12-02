@@ -1627,4 +1627,50 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get deleteStarredBody =>
       'ये केवल आपकी स्टार सूची से हटेंगे। चैट के संदेश नहीं हटेंगे।';
+
+  @override
+  String get archive => 'आर्काइव करें';
+
+  @override
+  String get unarchive => 'आर्काइव से हटाएं';
+
+  @override
+  String get archived => 'आर्काइव की गई';
+
+  @override
+  String get chatArchived => 'चैट आर्काइव की गई';
+
+  @override
+  String chatsArchived(int count) {
+    return '$count चैट आर्काइव की गईं';
+  }
+
+  @override
+  String get chatUnarchived => 'चैट आर्काइव से हटाई गई';
+
+  @override
+  String chatsUnarchived(int count) {
+    return '$count चैट आर्काइव से हटाई गईं';
+  }
+
+  @override
+  String get couldNotArchive =>
+      'आर्काइव नहीं हो सका। अपना इंटरनेट जांचें और फिर से कोशिश करें।';
+
+  @override
+  String get couldNotUnarchive =>
+      'आर्काइव से नहीं हटा सके। अपना इंटरनेट जांचें और फिर से कोशिश करें।';
+
+  @override
+  String get noArchivedChats => 'कोई आर्काइव की गई चैट नहीं';
+
+  @override
+  String get noArchivedChatsHelp =>
+      'आपकी आर्काइव की गई चैट यहां रहती हैं। नया संदेश आने पर भी वे मुख्य सूची में वापस नहीं जातीं।';
+
+  @override
+  String get archivedUnreadLabel => 'आर्काइव की गई चैट में अपठित संदेश';
+
+  @override
+  String get newBadge => 'नया';
 }

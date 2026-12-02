@@ -1648,4 +1648,51 @@ class AppLocalizationsMl extends AppLocalizations {
   @override
   String get deleteStarredBody =>
       'ഇവ നിങ്ങളുടെ സ്റ്റാർ പട്ടികയിൽ നിന്ന് മാത്രമേ നീക്കൂ. ചാറ്റിലെ സന്ദേശങ്ങൾ ഇല്ലാതാകില്ല.';
+
+  @override
+  String get archive => 'ആർക്കൈവ് ചെയ്യുക';
+
+  @override
+  String get unarchive => 'ആർക്കൈവിൽ നിന്ന് നീക്കുക';
+
+  @override
+  String get archived => 'ആർക്കൈവ് ചെയ്തവ';
+
+  @override
+  String get chatArchived => 'ചാറ്റ് ആർക്കൈവ് ചെയ്തു';
+
+  @override
+  String chatsArchived(int count) {
+    return '$count ചാറ്റുകൾ ആർക്കൈവ് ചെയ്തു';
+  }
+
+  @override
+  String get chatUnarchived => 'ചാറ്റ് ആർക്കൈവിൽ നിന്ന് നീക്കി';
+
+  @override
+  String chatsUnarchived(int count) {
+    return '$count ചാറ്റുകൾ ആർക്കൈവിൽ നിന്ന് നീക്കി';
+  }
+
+  @override
+  String get couldNotArchive =>
+      'ആർക്കൈവ് ചെയ്യാൻ കഴിഞ്ഞില്ല. ഇന്റർനെറ്റ് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.';
+
+  @override
+  String get couldNotUnarchive =>
+      'ആർക്കൈവിൽ നിന്ന് നീക്കാൻ കഴിഞ്ഞില്ല. ഇന്റർനെറ്റ് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.';
+
+  @override
+  String get noArchivedChats => 'ആർക്കൈവ് ചെയ്ത ചാറ്റുകളില്ല';
+
+  @override
+  String get noArchivedChatsHelp =>
+      'നിങ്ങൾ ആർക്കൈവ് ചെയ്ത ചാറ്റുകൾ ഇവിടെ സൂക്ഷിക്കും. പുതിയ സന്ദേശം വന്നാലും അവ പ്രധാന ലിസ്റ്റിലേക്ക് തിരിച്ചുപോകില്ല.';
+
+  @override
+  String get archivedUnreadLabel =>
+      'ആർക്കൈവ് ചെയ്ത ചാറ്റുകളിൽ വായിക്കാത്ത സന്ദേശങ്ങൾ';
+
+  @override
+  String get newBadge => 'പുതിയത്';
 }

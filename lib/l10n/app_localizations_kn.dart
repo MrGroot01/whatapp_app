@@ -1645,4 +1645,50 @@ class AppLocalizationsKn extends AppLocalizations {
   @override
   String get deleteStarredBody =>
       'ಇವು ನಿಮ್ಮ ಸ್ಟಾರ್ ಪಟ್ಟಿಯಿಂದ ಮಾತ್ರ ತೆಗೆಯಲಾಗುತ್ತವೆ. ಚಾಟ್‌ನ ಸಂದೇಶಗಳು ಅಳಿಸಲ್ಪಡುವುದಿಲ್ಲ.';
+
+  @override
+  String get archive => 'ಆರ್ಕೈವ್ ಮಾಡಿ';
+
+  @override
+  String get unarchive => 'ಆರ್ಕೈವ್‌ನಿಂದ ತೆಗೆಯಿರಿ';
+
+  @override
+  String get archived => 'ಆರ್ಕೈವ್ ಮಾಡಿದವು';
+
+  @override
+  String get chatArchived => 'ಚಾಟ್ ಆರ್ಕೈವ್ ಆಗಿದೆ';
+
+  @override
+  String chatsArchived(int count) {
+    return '$count ಚಾಟ್‌ಗಳು ಆರ್ಕೈವ್ ಆಗಿವೆ';
+  }
+
+  @override
+  String get chatUnarchived => 'ಚಾಟ್ ಅನ್ನು ಆರ್ಕೈವ್‌ನಿಂದ ತೆಗೆಯಲಾಗಿದೆ';
+
+  @override
+  String chatsUnarchived(int count) {
+    return '$count ಚಾಟ್‌ಗಳನ್ನು ಆರ್ಕೈವ್‌ನಿಂದ ತೆಗೆಯಲಾಗಿದೆ';
+  }
+
+  @override
+  String get couldNotArchive =>
+      'ಆರ್ಕೈವ್ ಮಾಡಲು ಆಗಲಿಲ್ಲ. ನಿಮ್ಮ ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get couldNotUnarchive =>
+      'ಆರ್ಕೈವ್‌ನಿಂದ ತೆಗೆಯಲು ಆಗಲಿಲ್ಲ. ನಿಮ್ಮ ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get noArchivedChats => 'ಆರ್ಕೈವ್ ಮಾಡಿದ ಚಾಟ್‌ಗಳಿಲ್ಲ';
+
+  @override
+  String get noArchivedChatsHelp =>
+      'ನೀವು ಆರ್ಕೈವ್ ಮಾಡಿದ ಚಾಟ್‌ಗಳು ಇಲ್ಲಿ ಇರುತ್ತವೆ. ಹೊಸ ಸಂದೇಶ ಬಂದರೂ ಅವು ಮುಖ್ಯ ಪಟ್ಟಿಗೆ ಮರಳುವುದಿಲ್ಲ.';
+
+  @override
+  String get archivedUnreadLabel => 'ಆರ್ಕೈವ್ ಮಾಡಿದ ಚಾಟ್‌ಗಳಲ್ಲಿ ಓದದ ಸಂದೇಶಗಳು';
+
+  @override
+  String get newBadge => 'ಹೊಸದು';
 }

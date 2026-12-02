@@ -494,5 +494,20 @@
 
          "starredSelectedCount": "{count} चुने गए",
          "deleteStarredTitle": "{count, plural, =1{1 स्टार किया गया संदेश हटाएँ?} other{{count} स्टार किए गए संदेश हटाएँ?}}",
-         "deleteStarredBody": "ये केवल आपकी स्टार सूची से हटेंगे। चैट के संदेश नहीं हटेंगे।"
+         "deleteStarredBody": "ये केवल आपकी स्टार सूची से हटेंगे। चैट के संदेश नहीं हटेंगे।",
+
+           "archive": "आर्काइव करें",
+           "unarchive": "आर्काइव से हटाएं",
+           "archived": "आर्काइव की गई",
+           "chatArchived": "चैट आर्काइव की गई",
+           "chatsArchived": "{count} चैट आर्काइव की गईं",
+           "chatUnarchived": "चैट आर्काइव से हटाई गई",
+           "chatsUnarchived": "{count} चैट आर्काइव से हटाई गईं",
+           "couldNotArchive": "आर्काइव नहीं हो सका। अपना इंटरनेट जांचें और फिर से कोशिश करें।",
+           "couldNotUnarchive": "आर्काइव से नहीं हटा सके। अपना इंटरनेट जांचें और फिर से कोशिश करें।",
+           "noArchivedChats": "कोई आर्काइव की गई चैट नहीं",
+           "noArchivedChatsHelp": "आपकी आर्काइव की गई चैट यहां रहती हैं। नया संदेश आने पर भी वे मुख्य सूची में वापस नहीं जातीं।",
+           "archivedUnreadLabel": "आर्काइव की गई चैट में अपठित संदेश",
+             "newBadge": "नया"
+
  }

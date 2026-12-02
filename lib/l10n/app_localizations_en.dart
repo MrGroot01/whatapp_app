@@ -1637,4 +1637,50 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deleteStarredBody =>
       'They are removed from your starred list only. The messages in the chat are not deleted.';
+
+  @override
+  String get archive => 'Archive';
+
+  @override
+  String get unarchive => 'Unarchive';
+
+  @override
+  String get archived => 'Archived';
+
+  @override
+  String get chatArchived => 'Chat archived';
+
+  @override
+  String chatsArchived(int count) {
+    return '$count chats archived';
+  }
+
+  @override
+  String get chatUnarchived => 'Chat unarchived';
+
+  @override
+  String chatsUnarchived(int count) {
+    return '$count chats unarchived';
+  }
+
+  @override
+  String get couldNotArchive =>
+      'Could not archive. Check your internet and try again.';
+
+  @override
+  String get couldNotUnarchive =>
+      'Could not unarchive. Check your internet and try again.';
+
+  @override
+  String get noArchivedChats => 'No archived chats';
+
+  @override
+  String get noArchivedChatsHelp =>
+      'Chats you archive are kept here. New messages do not move them back to your main list.';
+
+  @override
+  String get archivedUnreadLabel => 'Unread messages in archived chats';
+
+  @override
+  String get newBadge => 'New';
 }

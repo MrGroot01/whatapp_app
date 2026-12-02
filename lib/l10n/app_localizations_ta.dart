@@ -1647,4 +1647,51 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get deleteStarredBody =>
       'இவை உங்கள் நட்சத்திரப் பட்டியலிலிருந்து மட்டுமே நீக்கப்படும். அரட்டையில் உள்ள செய்திகள் நீக்கப்படாது.';
+
+  @override
+  String get archive => 'காப்பகப்படுத்து';
+
+  @override
+  String get unarchive => 'காப்பகத்திலிருந்து நீக்கு';
+
+  @override
+  String get archived => 'காப்பகப்படுத்தப்பட்டவை';
+
+  @override
+  String get chatArchived => 'அரட்டை காப்பகப்படுத்தப்பட்டது';
+
+  @override
+  String chatsArchived(int count) {
+    return '$count அரட்டைகள் காப்பகப்படுத்தப்பட்டன';
+  }
+
+  @override
+  String get chatUnarchived => 'அரட்டை காப்பகத்திலிருந்து நீக்கப்பட்டது';
+
+  @override
+  String chatsUnarchived(int count) {
+    return '$count அரட்டைகள் காப்பகத்திலிருந்து நீக்கப்பட்டன';
+  }
+
+  @override
+  String get couldNotArchive =>
+      'காப்பகப்படுத்த முடியவில்லை. உங்கள் இணையத்தைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get couldNotUnarchive =>
+      'காப்பகத்திலிருந்து நீக்க முடியவில்லை. உங்கள் இணையத்தைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get noArchivedChats => 'காப்பகப்படுத்தப்பட்ட அரட்டைகள் இல்லை';
+
+  @override
+  String get noArchivedChatsHelp =>
+      'நீங்கள் காப்பகப்படுத்திய அரட்டைகள் இங்கே இருக்கும். புதிய செய்தி வந்தாலும் அவை முதன்மைப் பட்டியலுக்குத் திரும்பாது.';
+
+  @override
+  String get archivedUnreadLabel =>
+      'காப்பகப்படுத்தப்பட்ட அரட்டைகளில் படிக்காத செய்திகள்';
+
+  @override
+  String get newBadge => 'புதியது';
 }
