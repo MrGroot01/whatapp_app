@@ -2991,6 +2991,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New'**
   String get newBadge;
+
+  /// No description provided for @shareApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Share app'**
+  String get shareApp;
+
+  /// No description provided for @shareAppSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the download link to friends'**
+  String get shareAppSub;
+
+  /// No description provided for @shareAppMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Join me on Velora! Install the app here: {link}'**
+  String shareAppMessage(String link);
+
+  /// No description provided for @couldNotShareApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not share the app. Please try again.'**
+  String get couldNotShareApp;
 }
 
 class _AppLocalizationsDelegate

@@ -603,6 +603,12 @@
          "noArchivedChats": "No archived chats",
          "noArchivedChatsHelp": "Chats you archive are kept here. New messages do not move them back to your main list.",
          "archivedUnreadLabel": "Unread messages in archived chats",
-         "newBadge": "New"
-       }
+          "newBadge": "New",
+
+          "shareApp": "Share app",
+          "shareAppSub": "Send the download link to friends",
+          "shareAppMessage": "Join me on Velora! Install the app here: {link}",
+          "@shareAppMessage": { "placeholders": { "link": { "type": "String" } } },
+          "couldNotShareApp": "Could not share the app. Please try again."
+        }
 
