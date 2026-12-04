@@ -1589,4 +1589,109 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get themeDark => 'డార్క్';
+
+  @override
+  String get starMessage => 'సందేశాన్ని స్టార్ చేయండి';
+
+  @override
+  String get unstarMessage => 'స్టార్ తీసివేయండి';
+
+  @override
+  String get starredMessages => 'స్టార్ చేసిన సందేశాలు';
+
+  @override
+  String get messageStarred => 'సందేశాన్ని స్టార్ చేశారు';
+
+  @override
+  String get messageUnstarred => 'సందేశం స్టార్ తీసివేయబడింది';
+
+  @override
+  String get noStarredMessages => 'స్టార్ చేసిన సందేశాలు లేవు';
+
+  @override
+  String get noStarredMessagesHelp =>
+      'సందేశాన్ని నొక్కి ఉంచి, ఇక్కడ ఉంచడానికి స్టార్ చేయండి ఎంచుకోండి.';
+
+  @override
+  String get originalMessageNotFound => 'అసలు సందేశం ఇప్పుడు అందుబాటులో లేదు';
+
+  @override
+  String get starredMessagesSub => 'అన్ని చాట్‌లలో మీరు స్టార్ చేసిన సందేశాలు';
+
+  @override
+  String originalDeletedDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days రోజులు మిగిలి ఉన్నాయి',
+      one: '1 రోజు మిగిలి ఉంది',
+    );
+    return 'అసలు సందేశం తొలగించబడింది · $_temp0';
+  }
+
+  @override
+  String starredSelectedCount(int count) {
+    return '$count ఎంచుకున్నారు';
+  }
+
+  @override
+  String deleteStarredTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count స్టార్ చేసిన సందేశాలను తీసివేయాలా?',
+      one: '1 స్టార్ చేసిన సందేశాన్ని తీసివేయాలా?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteStarredBody =>
+      'ఇవి మీ స్టార్ జాబితా నుండి మాత్రమే తీసివేయబడతాయి. చాట్‌లోని సందేశాలు తొలగించబడవు.';
+
+  @override
+  String get archive => 'ఆర్కైవ్ చేయి';
+
+  @override
+  String get unarchive => 'ఆర్కైవ్ నుండి తీసివేయి';
+
+  @override
+  String get archived => 'ఆర్కైవ్ చేసినవి';
+
+  @override
+  String get chatArchived => 'చాట్ ఆర్కైవ్ చేయబడింది';
+
+  @override
+  String chatsArchived(int count) {
+    return '$count చాట్‌లు ఆర్కైవ్ చేయబడ్డాయి';
+  }
+
+  @override
+  String get chatUnarchived => 'చాట్ ఆర్కైవ్ నుండి తీసివేయబడింది';
+
+  @override
+  String chatsUnarchived(int count) {
+    return '$count చాట్‌లు ఆర్కైవ్ నుండి తీసివేయబడ్డాయి';
+  }
+
+  @override
+  String get couldNotArchive =>
+      'ఆర్కైవ్ చేయలేకపోయాం. మీ ఇంటర్నెట్‌ను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.';
+
+  @override
+  String get couldNotUnarchive =>
+      'ఆర్కైవ్ నుండి తీసివేయలేకపోయాం. మీ ఇంటర్నెట్‌ను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.';
+
+  @override
+  String get noArchivedChats => 'ఆర్కైవ్ చేసిన చాట్‌లు లేవు';
+
+  @override
+  String get noArchivedChatsHelp =>
+      'మీరు ఆర్కైవ్ చేసిన చాట్‌లు ఇక్కడ ఉంటాయి. కొత్త సందేశం వచ్చినా అవి ప్రధాన జాబితాకు తిరిగి రావు.';
+
+  @override
+  String get archivedUnreadLabel => 'ఆర్కైవ్ చేసిన చాట్‌లలో చదవని సందేశాలు';
+
+  @override
+  String get newBadge => 'కొత్తది';
 }

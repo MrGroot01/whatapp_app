@@ -46,12 +46,16 @@ class MessagesProvider extends ChangeNotifier {
   int _clearedAtMs = 0; // 0 = I never deleted this chat
   bool _clearedReady = false; // the "deleted at" note was read
   final Set<String> _purging = {};
+  int _groupReadMs = 0; // newest group message I have seen (saved in Firebase)
   bool _started = false;
   bool _disposed = false;
 
   List<Message> get messages => _messages;
   bool get loading => _loading;
   bool get loadError => _loadError;
+  // true once Firebase has answered and the "deleted at" note was read
+  // (before that, an empty list does not mean the messages are gone)
+  bool get hasServerData => _gotRemote && _clearedReady;
   int get disappearMs => _disappearMs;
 
   // called once when the chat screen opens
@@ -136,6 +140,7 @@ class MessagesProvider extends ChangeNotifier {
 
     if (isGroup) {
       onSenderIds?.call(list.map((m) => m.senderId).toSet());
+      _markGroupRead(list);
     } else {
       _markIncomingAsRead(list);
     }
@@ -205,6 +210,30 @@ class MessagesProvider extends ChangeNotifier {
     }
     _remote = _remote.where((m) => !expired.contains(m)).toList();
     _rebuildMessages();
+  }
+
+
+  // Groups have no per-person read ticks. So I save the time of the newest
+  // message I have seen: users/{me}/lastRead/{groupId}. Only this screen
+  // writes it, so it is only saved while the group chat is open.
+  Future<void> _markGroupRead(List<Message> list) async {
+    if (myUid.isEmpty || list.isEmpty) return;
+
+    var newest = 0;
+    for (final m in list) {
+      final t = m.time.millisecondsSinceEpoch;
+      if (t > newest) newest = t;
+    }
+    if (newest <= _groupReadMs) return;
+    _groupReadMs = newest;
+
+    try {
+      await FirebaseDatabase.instance
+          .ref('users/$myUid/lastRead/$chatId')
+          .set(newest);
+    } catch (e) {
+      debugPrint('Group read note failed: $e');
+    }
   }
 
   Future<void> _markIncomingAsRead(List<Message> list) async {

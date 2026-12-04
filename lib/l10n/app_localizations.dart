@@ -2835,6 +2835,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dark'**
   String get themeDark;
+
+  /// No description provided for @starMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Star message'**
+  String get starMessage;
+
+  /// No description provided for @unstarMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Unstar message'**
+  String get unstarMessage;
+
+  /// No description provided for @starredMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Starred messages'**
+  String get starredMessages;
+
+  /// No description provided for @messageStarred.
+  ///
+  /// In en, this message translates to:
+  /// **'Message starred'**
+  String get messageStarred;
+
+  /// No description provided for @messageUnstarred.
+  ///
+  /// In en, this message translates to:
+  /// **'Message unstarred'**
+  String get messageUnstarred;
+
+  /// No description provided for @noStarredMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'No starred messages'**
+  String get noStarredMessages;
+
+  /// No description provided for @noStarredMessagesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-press a message and tap Star message to keep it here.'**
+  String get noStarredMessagesHelp;
+
+  /// No description provided for @originalMessageNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'The original message is no longer available'**
+  String get originalMessageNotFound;
+
+  /// No description provided for @starredMessagesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages you starred in all chats'**
+  String get starredMessagesSub;
+
+  /// No description provided for @originalDeletedDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Original deleted · {days, plural, =1{1 day left} other{{days} days left}}'**
+  String originalDeletedDaysLeft(int days);
+
+  /// No description provided for @starredSelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String starredSelectedCount(int count);
+
+  /// No description provided for @deleteStarredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Remove 1 starred message?} other{Remove {count} starred messages?}}'**
+  String deleteStarredTitle(int count);
+
+  /// No description provided for @deleteStarredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They are removed from your starred list only. The messages in the chat are not deleted.'**
+  String get deleteStarredBody;
+
+  /// No description provided for @archive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get archive;
+
+  /// No description provided for @unarchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Unarchive'**
+  String get unarchive;
+
+  /// No description provided for @archived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get archived;
+
+  /// No description provided for @chatArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat archived'**
+  String get chatArchived;
+
+  /// No description provided for @chatsArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} chats archived'**
+  String chatsArchived(int count);
+
+  /// No description provided for @chatUnarchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat unarchived'**
+  String get chatUnarchived;
+
+  /// No description provided for @chatsUnarchived.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} chats unarchived'**
+  String chatsUnarchived(int count);
+
+  /// No description provided for @couldNotArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not archive. Check your internet and try again.'**
+  String get couldNotArchive;
+
+  /// No description provided for @couldNotUnarchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not unarchive. Check your internet and try again.'**
+  String get couldNotUnarchive;
+
+  /// No description provided for @noArchivedChats.
+  ///
+  /// In en, this message translates to:
+  /// **'No archived chats'**
+  String get noArchivedChats;
+
+  /// No description provided for @noArchivedChatsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Chats you archive are kept here. New messages do not move them back to your main list.'**
+  String get noArchivedChatsHelp;
+
+  /// No description provided for @archivedUnreadLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread messages in archived chats'**
+  String get archivedUnreadLabel;
+
+  /// No description provided for @newBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get newBadge;
 }
 
 class _AppLocalizationsDelegate

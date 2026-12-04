@@ -27,6 +27,7 @@ import '../services/status_service.dart'; // StatusContact
 import '../services/task_service.dart';
 import 'add_contact_action.dart'; // shared "New contact" code (also used by Settings)
 import 'chat_screen.dart';
+import 'archived_chats_screen.dart';
 import 'group_member_picker.dart';
 import 'my_tasks_screen.dart';
 import 'settings_screen.dart';
@@ -297,6 +298,37 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  // Archive the selected chats: only a flag is saved, no message is touched
+  Future<void> _archiveSelected() async {
+    final ids = _selection.selectedIds; // a copy of the selected chat ids
+    if (_currentUid == null || ids.isEmpty) return;
+
+    final l = context.l10n;
+    final count = ids.length;
+
+    try {
+      await _chatList.archiveChats(ids);
+
+      if (!mounted) return;
+      _selection.clear();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            count == 1 ? l.chatArchived : l.chatsArchived(count),
+          ),
+        ),
+      );
+    } catch (e) {
+      debugPrint('[HomeScreen] Archive chats failed: $e');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l.couldNotArchive),
+        ),
+      );
+    }
+  }
+
   // New group: pick members -> type the name -> open the new group chat
   Future<void> openNewGroup() async {
     final result = await Navigator.push<Object>(
@@ -510,7 +542,103 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+
+
+  // one row of the list, group or contact (also used by the Archived screen)
+  Widget _buildRowTile(ChatRow row) {
+    if (row.group != null) return _buildGroupTile(row.group!);
+    return _buildContactTile(row.contact!);
+  }
+
+  void _openArchived() {
+    _selection.clear();
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ArchivedChatsScreen(
+          chatList: _chatList,
+          contactsProvider: _contactsProvider,
+          groupsProvider: _groupsProvider,
+          selection: _selection,
+          rowBuilder: _buildRowTile,
+        ),
+      ),
+    );
+  }
+
+  // the "Archived" row at the top of the chat list
+  // the "Archived" row at the top of the chat list
+  // the "Archived" row at the top of the chat list
+  Widget _buildArchivedRow() {
+    final p = context.palette;
+    final l = context.l10n;
+    final hasUnread = _chatList.hasUnreadArchived(
+      contacts: _contactsProvider.contacts,
+      groups: _groupsProvider.groups,
+    );
+
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+      leading: SizedBox(
+        width: 52,
+        child: Center(
+          child: Icon(AppIcons.archive, color: p.accent, size: 26),
+        ),
+      ),
+      title: Text(
+        l.archived,
+        style: TextStyle(
+          color: p.textDark,
+          fontSize: 17,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      // small "New" label on the right, no number
+      trailing: hasUnread
+          ? Semantics(
+        label: l.archivedUnreadLabel,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+          decoration: BoxDecoration(
+            color: p.softGreen,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text(
+            l.newBadge,
+            style: TextStyle(
+              color: p.accent,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      )
+          : null,
+      onTap: _openArchived,
+    );
+  }
+
+  // the Archived row (only when something is archived) + the main list
   Widget _buildChatList(String searchText) {
+    final showArchived = searchText.isEmpty &&
+        _chatList
+            .buildRows(
+          contacts: _contactsProvider.contacts,
+          groups: _groupsProvider.groups,
+          query: '',
+          archived: true,
+        )
+            .isNotEmpty;
+
+    return Column(
+      children: [
+        if (showArchived) _buildArchivedRow(),
+        Expanded(child: _buildMainChatList(searchText)),
+      ],
+    );
+  }
+
+  Widget _buildMainChatList(String searchText) {
     final p = context.palette;
 
     // the provider decides which rows to show and in which order
@@ -684,7 +812,13 @@ class _HomeScreenState extends State<HomeScreen> {
           actions: selecting
               ? [
             IconButton(
+              tooltip: l.archive,
+              icon: const Icon(AppIcons.archive, color: Colors.white),
+              onPressed: _archiveSelected,
+            ),
+            IconButton(
               tooltip: l.delete,
+
               icon: const Icon(AppIcons.deleteChat, color: Colors.white),
               onPressed: _deleteSelected,
             ),

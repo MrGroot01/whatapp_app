@@ -25,6 +25,9 @@ import '../services/incoming_message_notifier.dart';
 import 'widgets/connection_banner.dart';
 import '../services/message_sync_service.dart';
 import '../models/message.dart';
+import '../models/starred_message.dart';
+import '../providers/starred_provider.dart';
+import '../services/starred_service.dart';
 import '../providers/chat_search_provider.dart';
 import '../providers/composer_provider.dart';
 import '../providers/group_chat_provider.dart';
@@ -32,6 +35,7 @@ import '../providers/messages_provider.dart';
 import '../providers/voice_input_provider.dart';
 import 'document_preview_screen.dart';
 import 'schedule_message_screen.dart';
+import 'starred_messages_screen.dart';
 
 // Message moved to models/message.dart. This line keeps every file that
 // still imports it from chat_screen.dart working.
@@ -61,6 +65,9 @@ class ChatScreen extends StatefulWidget {
   // true = a group chat. Then chatKey is the group id and name is the group name.
   final bool isGroup;
 
+  // open the chat scrolled to this message (from Starred Messages)
+  final String jumpToMessageId;
+
   const ChatScreen({
     super.key,
     required this.name,
@@ -69,6 +76,7 @@ class ChatScreen extends StatefulWidget {
     this.phone = '',
     this.countryCode = '+91',
     this.isGroup = false,
+    this.jumpToMessageId = '',
   });
 
   @override
@@ -106,6 +114,10 @@ class _ChatScreenState extends State<ChatScreen> {
   final focusNode = FocusNode();
   final ImagePicker _picker = ImagePicker();
   bool showScrollDown = false;
+  // the message that was just opened from Starred Messages (gets a border)
+  String _flashId = '';
+  // a message to jump to as soon as the chat has loaded
+  String _pendingJumpId = '';
 
   // the colours of the theme in use (light or dark)
   AppPalette get _p => context.palette;
@@ -155,6 +167,12 @@ class _ChatScreenState extends State<ChatScreen> {
     getDisappearMs: () => _messages.disappearMs,
   );
 
+  // my starred messages for this chat (private, saved in SQLite + Firebase)
+  late final StarredProvider _starred = StarredProvider(
+    myUid: _myUid,
+    chatId: _chatId,
+  );
+
   String get _title => widget.isGroup && _group.groupName.isNotEmpty
       ? _group.groupName
       : widget.name;
@@ -192,6 +210,29 @@ class _ChatScreenState extends State<ChatScreen> {
     _messages.onSenderIds = (ids) => _group.resolveNames(ids);
     _messages.start();
 
+    // the star badge on a bubble follows the starred list
+    _starred.addListener(() {
+      if (mounted) setState(() {});
+    });
+    _starred.start();
+    // a starred message whose original is gone starts its 30-day hold
+    _messages.addListener(_reconcileStars);
+
+    // opened from Starred Messages: jump when the messages have loaded
+    if (widget.jumpToMessageId.isNotEmpty) {
+      _pendingJumpId = widget.jumpToMessageId;
+      _messages.addListener(_tryPendingJump);
+      // give up after a while (the message may have been deleted)
+      Future.delayed(const Duration(seconds: 6), () {
+        if (mounted && _pendingJumpId.isNotEmpty) {
+          _pendingJumpId = '';
+          _messages.removeListener(_tryPendingJump);
+          _messages.removeListener(_reconcileStars);
+          snack(context.l10n.originalMessageNotFound);
+        }
+      });
+    }
+
     if (widget.isGroup) {
       _group.onLeft = _leaveScreen;
       _group.start();
@@ -209,6 +250,7 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   void dispose() {
     itemPositionsListener.itemPositions.removeListener(_onPositionsChanged);
+    _messages.removeListener(_tryPendingJump);
     messageController.dispose();
     searchController.dispose();
     searchFocus.dispose();
@@ -218,6 +260,7 @@ class _ChatScreenState extends State<ChatScreen> {
     _voice.dispose();
     _messages.dispose();
     _composer.dispose();
+    _starred.dispose();
     if (IncomingMessageNotifier.activeChatId == _chatId) {
       IncomingMessageNotifier.activeChatId = '';
     }
@@ -1527,6 +1570,80 @@ class _ChatScreenState extends State<ChatScreen> {
     return Text.rich(TextSpan(style: style, children: spans));
   }
 
+
+  // keeps the starred copies in step with this chat
+  void _reconcileStars() {
+    if (!_messages.hasServerData || _myUid.isEmpty) return;
+
+    StarredService.reconcileChat(
+      owner: _myUid,
+      chatId: _chatId,
+      existingIds: _messages.messages.map((m) => m.id).toSet(),
+    );
+  }
+
+  // ---------- STARRED MESSAGES ----------
+  // the three-dot menu: starred messages of THIS chat only
+  Future<void> openStarred() async {
+    closePanels();
+
+    final messageId = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => StarredMessagesScreen(
+          chatId: _chatId,
+          chatTitle: _title,
+          // tapping a message closes the list and returns its id
+          onOpen: (ctx, s) => Navigator.pop(ctx, s.messageId),
+        ),
+      ),
+    );
+
+    if (messageId != null && mounted) jumpToMessage(messageId);
+  }
+
+  // scroll to a message and mark it for a moment
+  // scroll to a message and mark it for a moment
+  // returns false when the message is not in the list
+  bool jumpToMessage(String messageId, {bool silent = false}) {
+    final items = _messages.buildItems().reversed.toList();
+    final index = items.indexWhere((i) => i is Message && i.id == messageId);
+
+    if (index < 0) {
+      if (!silent) snack(context.l10n.originalMessageNotFound);
+      return false;
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !itemScrollController.isAttached) return;
+
+      itemScrollController.scrollTo(
+        index: index,
+        alignment: 0.5,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+
+      setState(() => _flashId = messageId);
+      Future.delayed(const Duration(milliseconds: 1800), () {
+        if (mounted && _flashId == messageId) {
+          setState(() => _flashId = '');
+        }
+      });
+    });
+    return true;
+  }
+
+  // called every time the messages change, until the jump has worked
+  void _tryPendingJump() {
+    if (_pendingJumpId.isEmpty || _messages.loading) return;
+
+    if (jumpToMessage(_pendingJumpId, silent: true)) {
+      _pendingJumpId = '';
+      _messages.removeListener(_tryPendingJump);
+    }
+  }
+
   void closePanels() {
     FocusScope.of(context).unfocus();
     if (_composer.showEmoji) _composer.setShowEmoji(false);
@@ -1570,6 +1687,48 @@ class _ChatScreenState extends State<ChatScreen> {
           behavior: SnackBarBehavior.floating,
         ),
       );
+  }
+
+  // star / unstar a message (private: only I see my stars)
+  Future<void> toggleStar(Message msg) async {
+    final l = context.l10n;
+
+    if (msg.status < 0) {
+      snack(l.waitUntilSent);
+      return;
+    }
+    if (_myUid.isEmpty) {
+      snack(l.pleaseLogInAgain);
+      return;
+    }
+
+    if (_starred.isStarred(_chatId, msg.id)) {
+      await _starred.unstar(_chatId, msg.id);
+      snack(l.messageUnstarred);
+      return;
+    }
+
+    final senderName = msg.isMe
+        ? ''
+        : (widget.isGroup
+        ? (_group.nameOf(msg.senderId) ?? '')
+        : widget.name);
+
+    await _starred.star(
+      StarredMessage.fromMessage(
+        msg: msg,
+        ownerUid: _myUid,
+        chatId: _chatId,
+        chatKey: widget.chatKey,
+        isGroup: widget.isGroup,
+        chatName: _title,
+        chatColor: widget.color.toARGB32(),
+        phone: widget.phone,
+        countryCode: widget.countryCode,
+        senderName: senderName,
+      ),
+    );
+    snack(l.messageStarred);
   }
 
   Future<void> deleteMessage(Message msg) async {
@@ -1762,6 +1921,29 @@ class _ChatScreenState extends State<ChatScreen> {
                   snack(l.copied);
                 },
               ),
+            // star / unstar (private to me)
+            ListTile(
+              leading: Icon(
+                _starred.isStarred(_chatId, msg.id)
+                    ? AppIcons.unstarMessage
+                    : AppIcons.starMessage,
+                color: p.accent,
+              ),
+              title: Text(
+                _starred.isStarred(_chatId, msg.id)
+                    ? l.unstarMessage
+                    : l.starMessage,
+                style: GoogleFonts.poppins(
+                  color: p.textDark,
+                  fontSize: 17,
+                ),
+              ),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                toggleStar(msg);
+              },
+            ),
+
             // only your own messages can be deleted
             if (msg.isMe)
               ListTile(
@@ -2297,6 +2479,9 @@ class _ChatScreenState extends State<ChatScreen> {
         padding: const EdgeInsets.fromLTRB(12, 8, 10, 5),
         decoration: BoxDecoration(
           color: msg.isMe ? p.bubbleMine : p.bubbleTheirs,
+          border: _flashId == msg.id
+              ? Border.all(color: p.accent, width: 2)
+              : null,
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(16),
             topRight: const Radius.circular(16),
@@ -2371,6 +2556,17 @@ class _ChatScreenState extends State<ChatScreen> {
                       ),
                       const SizedBox(width: 3),
                     ],
+
+                    // small star: I starred this message
+                    if (_starred.isStarred(_chatId, msg.id)) ...[
+                      Icon(
+                        AppIcons.starredBadge,
+                        size: 12,
+                        color: p.textSoft,
+                      ),
+                      const SizedBox(width: 3),
+                    ],
+
                     Text(
                       formatTime(msg.time),
                       style: GoogleFonts.poppins(
@@ -2915,6 +3111,9 @@ class _ChatScreenState extends State<ChatScreen> {
               case 'media':
                 openMedia();
                 break;
+              case 'starred':
+                openStarred();
+                break;
               case 'clear':
                 clearChat();
                 break;
@@ -2931,6 +3130,11 @@ class _ChatScreenState extends State<ChatScreen> {
               'media',
               AppIcons.media,
               l.mediaLinksDocs,
+            ),
+            _menuItem(
+              'starred',
+              AppIcons.starredMessages,
+              l.starredMessages,
             ),
             // in a group only the admin can clear the chat for everyone
             if (!widget.isGroup || _group.isAdmin) ...[

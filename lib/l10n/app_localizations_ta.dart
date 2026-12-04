@@ -1587,4 +1587,111 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get themeDark => 'டார்க்';
+
+  @override
+  String get starMessage => 'செய்திக்கு நட்சத்திரமிடு';
+
+  @override
+  String get unstarMessage => 'நட்சத்திரத்தை நீக்கு';
+
+  @override
+  String get starredMessages => 'நட்சத்திரமிட்ட செய்திகள்';
+
+  @override
+  String get messageStarred => 'செய்தி நட்சத்திரமிடப்பட்டது';
+
+  @override
+  String get messageUnstarred => 'செய்தியின் நட்சத்திரம் நீக்கப்பட்டது';
+
+  @override
+  String get noStarredMessages => 'நட்சத்திரமிட்ட செய்திகள் இல்லை';
+
+  @override
+  String get noStarredMessagesHelp =>
+      'ஒரு செய்தியை அழுத்திப் பிடித்து, இங்கே வைக்க நட்சத்திரமிடு என்பதைத் தேர்வுசெய்யவும்.';
+
+  @override
+  String get originalMessageNotFound => 'அசல் செய்தி இப்போது கிடைக்கவில்லை';
+
+  @override
+  String get starredMessagesSub =>
+      'எல்லா அரட்டைகளிலும் நீங்கள் நட்சத்திரமிட்ட செய்திகள்';
+
+  @override
+  String originalDeletedDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days நாட்கள் மீதம்',
+      one: '1 நாள் மீதம்',
+    );
+    return 'அசல் செய்தி நீக்கப்பட்டது · $_temp0';
+  }
+
+  @override
+  String starredSelectedCount(int count) {
+    return '$count தேர்ந்தெடுக்கப்பட்டது';
+  }
+
+  @override
+  String deleteStarredTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count நட்சத்திரமிட்ட செய்திகளை நீக்கவா?',
+      one: '1 நட்சத்திரமிட்ட செய்தியை நீக்கவா?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteStarredBody =>
+      'இவை உங்கள் நட்சத்திரப் பட்டியலிலிருந்து மட்டுமே நீக்கப்படும். அரட்டையில் உள்ள செய்திகள் நீக்கப்படாது.';
+
+  @override
+  String get archive => 'காப்பகப்படுத்து';
+
+  @override
+  String get unarchive => 'காப்பகத்திலிருந்து நீக்கு';
+
+  @override
+  String get archived => 'காப்பகப்படுத்தப்பட்டவை';
+
+  @override
+  String get chatArchived => 'அரட்டை காப்பகப்படுத்தப்பட்டது';
+
+  @override
+  String chatsArchived(int count) {
+    return '$count அரட்டைகள் காப்பகப்படுத்தப்பட்டன';
+  }
+
+  @override
+  String get chatUnarchived => 'அரட்டை காப்பகத்திலிருந்து நீக்கப்பட்டது';
+
+  @override
+  String chatsUnarchived(int count) {
+    return '$count அரட்டைகள் காப்பகத்திலிருந்து நீக்கப்பட்டன';
+  }
+
+  @override
+  String get couldNotArchive =>
+      'காப்பகப்படுத்த முடியவில்லை. உங்கள் இணையத்தைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get couldNotUnarchive =>
+      'காப்பகத்திலிருந்து நீக்க முடியவில்லை. உங்கள் இணையத்தைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get noArchivedChats => 'காப்பகப்படுத்தப்பட்ட அரட்டைகள் இல்லை';
+
+  @override
+  String get noArchivedChatsHelp =>
+      'நீங்கள் காப்பகப்படுத்திய அரட்டைகள் இங்கே இருக்கும். புதிய செய்தி வந்தாலும் அவை முதன்மைப் பட்டியலுக்குத் திரும்பாது.';
+
+  @override
+  String get archivedUnreadLabel =>
+      'காப்பகப்படுத்தப்பட்ட அரட்டைகளில் படிக்காத செய்திகள்';
+
+  @override
+  String get newBadge => 'புதியது';
 }

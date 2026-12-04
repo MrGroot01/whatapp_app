@@ -569,6 +569,40 @@
   "settingsTheme": "Theme",
   "chooseTheme": "Choose theme",
   "themeLight": "Light",
-  "themeDark": "Dark"
-}
+  "themeDark": "Dark",
+
+    "starMessage": "Star message",
+    "unstarMessage": "Unstar message",
+    "starredMessages": "Starred messages",
+    "messageStarred": "Message starred",
+    "messageUnstarred": "Message unstarred",
+    "noStarredMessages": "No starred messages",
+    "noStarredMessagesHelp": "Long-press a message and tap Star message to keep it here.",
+    "originalMessageNotFound": "The original message is no longer available",
+    "starredMessagesSub": "Messages you starred in all chats",
+
+      "originalDeletedDaysLeft": "Original deleted · {days, plural, =1{1 day left} other{{days} days left}}",
+      "@originalDeletedDaysLeft": { "placeholders": { "days": { "type": "int" } } },
+        "starredSelectedCount": "{count} selected",
+        "@starredSelectedCount": { "placeholders": { "count": { "type": "int" } } },
+        "deleteStarredTitle": "{count, plural, =1{Remove 1 starred message?} other{Remove {count} starred messages?}}",
+        "@deleteStarredTitle": { "placeholders": { "count": { "type": "int" } } },
+         "deleteStarredBody": "They are removed from your starred list only. The messages in the chat are not deleted.",
+
+         "archive": "Archive",
+         "unarchive": "Unarchive",
+         "archived": "Archived",
+         "chatArchived": "Chat archived",
+         "chatsArchived": "{count} chats archived",
+         "@chatsArchived": { "placeholders": { "count": { "type": "int" } } },
+         "chatUnarchived": "Chat unarchived",
+         "chatsUnarchived": "{count} chats unarchived",
+         "@chatsUnarchived": { "placeholders": { "count": { "type": "int" } } },
+         "couldNotArchive": "Could not archive. Check your internet and try again.",
+         "couldNotUnarchive": "Could not unarchive. Check your internet and try again.",
+         "noArchivedChats": "No archived chats",
+         "noArchivedChatsHelp": "Chats you archive are kept here. New messages do not move them back to your main list.",
+         "archivedUnreadLabel": "Unread messages in archived chats",
+         "newBadge": "New"
+       }
 

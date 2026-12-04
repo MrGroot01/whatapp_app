@@ -1588,4 +1588,111 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get themeDark => 'ഡാർക്ക്';
+
+  @override
+  String get starMessage => 'സന്ദേശം സ്റ്റാർ ചെയ്യുക';
+
+  @override
+  String get unstarMessage => 'സ്റ്റാർ നീക്കുക';
+
+  @override
+  String get starredMessages => 'സ്റ്റാർ ചെയ്ത സന്ദേശങ്ങൾ';
+
+  @override
+  String get messageStarred => 'സന്ദേശം സ്റ്റാർ ചെയ്തു';
+
+  @override
+  String get messageUnstarred => 'സന്ദേശത്തിന്റെ സ്റ്റാർ നീക്കി';
+
+  @override
+  String get noStarredMessages => 'സ്റ്റാർ ചെയ്ത സന്ദേശങ്ങളില്ല';
+
+  @override
+  String get noStarredMessagesHelp =>
+      'ഒരു സന്ദേശം അമർത്തിപ്പിടിച്ച് ഇവിടെ സൂക്ഷിക്കാൻ സ്റ്റാർ ചെയ്യുക തിരഞ്ഞെടുക്കുക.';
+
+  @override
+  String get originalMessageNotFound => 'യഥാർത്ഥ സന്ദേശം ഇപ്പോൾ ലഭ്യമല്ല';
+
+  @override
+  String get starredMessagesSub =>
+      'എല്ലാ ചാറ്റുകളിലും നിങ്ങൾ സ്റ്റാർ ചെയ്ത സന്ദേശങ്ങൾ';
+
+  @override
+  String originalDeletedDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days ദിവസം ബാക്കി',
+      one: '1 ദിവസം ബാക്കി',
+    );
+    return 'യഥാർത്ഥ സന്ദേശം ഇല്ലാതാക്കി · $_temp0';
+  }
+
+  @override
+  String starredSelectedCount(int count) {
+    return '$count തിരഞ്ഞെടുത്തു';
+  }
+
+  @override
+  String deleteStarredTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count സ്റ്റാർ ചെയ്ത സന്ദേശങ്ങൾ നീക്കണോ?',
+      one: '1 സ്റ്റാർ ചെയ്ത സന്ദേശം നീക്കണോ?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteStarredBody =>
+      'ഇവ നിങ്ങളുടെ സ്റ്റാർ പട്ടികയിൽ നിന്ന് മാത്രമേ നീക്കൂ. ചാറ്റിലെ സന്ദേശങ്ങൾ ഇല്ലാതാകില്ല.';
+
+  @override
+  String get archive => 'ആർക്കൈവ് ചെയ്യുക';
+
+  @override
+  String get unarchive => 'ആർക്കൈവിൽ നിന്ന് നീക്കുക';
+
+  @override
+  String get archived => 'ആർക്കൈവ് ചെയ്തവ';
+
+  @override
+  String get chatArchived => 'ചാറ്റ് ആർക്കൈവ് ചെയ്തു';
+
+  @override
+  String chatsArchived(int count) {
+    return '$count ചാറ്റുകൾ ആർക്കൈവ് ചെയ്തു';
+  }
+
+  @override
+  String get chatUnarchived => 'ചാറ്റ് ആർക്കൈവിൽ നിന്ന് നീക്കി';
+
+  @override
+  String chatsUnarchived(int count) {
+    return '$count ചാറ്റുകൾ ആർക്കൈവിൽ നിന്ന് നീക്കി';
+  }
+
+  @override
+  String get couldNotArchive =>
+      'ആർക്കൈവ് ചെയ്യാൻ കഴിഞ്ഞില്ല. ഇന്റർനെറ്റ് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.';
+
+  @override
+  String get couldNotUnarchive =>
+      'ആർക്കൈവിൽ നിന്ന് നീക്കാൻ കഴിഞ്ഞില്ല. ഇന്റർനെറ്റ് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.';
+
+  @override
+  String get noArchivedChats => 'ആർക്കൈവ് ചെയ്ത ചാറ്റുകളില്ല';
+
+  @override
+  String get noArchivedChatsHelp =>
+      'നിങ്ങൾ ആർക്കൈവ് ചെയ്ത ചാറ്റുകൾ ഇവിടെ സൂക്ഷിക്കും. പുതിയ സന്ദേശം വന്നാലും അവ പ്രധാന ലിസ്റ്റിലേക്ക് തിരിച്ചുപോകില്ല.';
+
+  @override
+  String get archivedUnreadLabel =>
+      'ആർക്കൈവ് ചെയ്ത ചാറ്റുകളിൽ വായിക്കാത്ത സന്ദേശങ്ങൾ';
+
+  @override
+  String get newBadge => 'പുതിയത്';
 }
