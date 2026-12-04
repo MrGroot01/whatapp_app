@@ -108,8 +108,6 @@ class _HomeScreenState extends State<HomeScreen> {
     _selection.dispose();
     _chatList.dispose(); // also stops every last-message listener
     _profile.dispose(); // also stops the profile photo listener
-    super.dispose();
-    _profile.dispose(); // also stops the profile photo listener
     _updates.dispose(); // also stops the status listeners
     super.dispose();
   }
@@ -232,6 +230,46 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // the time on top, and a small dot below it when the chat has an
+  // unread message (like WhatsApp's green count, but a dot, no number)
+  Widget? _buildTrailing(
+      String chatId, {
+        required bool isGroup,
+        String fallback = '',
+      }) {
+    final p = context.palette;
+    final time = _buildTimeText(chatId, fallback: fallback);
+    final unread = _chatList.isUnread(chatId, isGroup: isGroup);
+    if (time == null && !unread) return null;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        ?time,
+        if (unread)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: SizedBox(
+              width: 12,
+              height: 20, // same height as the last message line
+              child: Center(
+                child: Container(
+                  width: 12,
+                  height: 12,
+                  decoration: BoxDecoration(
+                    color: p.accent,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
   Future<void> _deleteSelected() async {
     final ids = _selection.selectedIds; // a copy of the selected chat ids
     if (_currentUid == null || ids.isEmpty) return;
@@ -303,6 +341,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  // Archive the selected chats: only a flag is saved, no message is touched
   Future<void> _archiveSelected() async {
     final ids = _selection.selectedIds; // a copy of the selected chat ids
     if (_currentUid == null || ids.isEmpty) return;
@@ -458,7 +497,8 @@ class _HomeScreenState extends State<HomeScreen> {
         context.l10n.membersCount(group.members.length),
         isGroup: true,
       ),
-      trailing: _buildTimeText(group.id),
+      // the time + a small dot when there is an unread message
+      trailing: _buildTrailing(group.id, isGroup: true),
       onLongPress: () => _selection.toggle(group.id),
       onTap: _selection.isSelecting
           ? () => _selection.toggle(group.id)
@@ -522,7 +562,12 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       // the last message (the phone number is no longer shown here)
       subtitle: _buildLastLine(chatId, context.l10n.tapToStartChatting),
-      trailing: _buildTimeText(chatId, fallback: contact.time),
+      // the time + a small dot when there is an unread message
+      trailing: _buildTrailing(
+        chatId,
+        isGroup: false,
+        fallback: contact.time,
+      ),
       onLongPress: () => _selection.toggle(chatId),
       onTap: () {
         // in delete mode a tap selects / unselects the chat
@@ -546,8 +591,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-
-
   // one row of the list, group or contact (also used by the Archived screen)
   Widget _buildRowTile(ChatRow row) {
     if (row.group != null) return _buildGroupTile(row.group!);
@@ -570,6 +613,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // the "Archived" row at the top of the chat list
   Widget _buildArchivedRow() {
     final p = context.palette;
     final l = context.l10n;
@@ -683,11 +727,7 @@ class _HomeScreenState extends State<HomeScreen> {
         endIndent: 16,
         color: p.divider,
       ),
-      itemBuilder: (context, index) {
-        final ChatRow row = rows[index];
-        if (row.group != null) return _buildGroupTile(row.group!);
-        return _buildContactTile(row.contact!);
-      },
+      itemBuilder: (context, index) => _buildRowTile(rows[index]),
     );
   }
 
@@ -823,7 +863,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             IconButton(
               tooltip: l.delete,
-
               icon: const Icon(AppIcons.deleteChat, color: Colors.white),
               onPressed: _deleteSelected,
             ),
@@ -892,7 +931,7 @@ class _HomeScreenState extends State<HomeScreen> {
             NavigationDestination(
               icon: ListenableBuilder(
                 listenable: _updates,
-                builder: (_, _) =>Badge(
+                builder: (_, _) => Badge(
                   smallSize: 12,
                   alignment: AlignmentDirectional.topEnd,
                   offset: const Offset(2, -2),
