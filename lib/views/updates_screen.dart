@@ -14,48 +14,15 @@ import '../services/status_service.dart';
 import 'status_viewer_screen.dart';
 import 'widgets/status_widgets.dart';
 
-// The "Updates" tab: My status + recent updates from my contacts.
-// It is only a body (no Scaffold), so home_screen.dart can show it under
-// its own app bar and bottom bar. The constructor is the same as before,
-// so home_screen.dart does not change.
-//
-// The provider is created here, inside the screen, so it stops when the
-// tab is closed and never shows an old account's statuses.
-class UpdatesScreen extends StatefulWidget {
-  final List<StatusContact> contacts;
+class UpdatesScreen extends StatelessWidget {
+  final UpdatesProvider provider;
 
-  const UpdatesScreen({super.key, required this.contacts});
-
-  @override
-  State<UpdatesScreen> createState() => _UpdatesScreenState();
-}
-
-class _UpdatesScreenState extends State<UpdatesScreen> {
-  late final UpdatesProvider _provider;
-
-  @override
-  void initState() {
-    super.initState();
-    _provider = UpdatesProvider(contacts: widget.contacts);
-  }
-
-  // Home gives a new contact list: the provider decides if anything changed
-  @override
-  void didUpdateWidget(covariant UpdatesScreen oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _provider.setContacts(widget.contacts);
-  }
-
-  @override
-  void dispose() {
-    _provider.dispose();
-    super.dispose();
-  }
+  const UpdatesScreen({super.key, required this.provider});
 
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider.value(
-      value: _provider,
+      value: provider,
       child: const _UpdatesView(),
     );
   }

@@ -9,9 +9,7 @@ import '../providers/chat_selection_provider.dart';
 import '../providers/contacts_provider.dart';
 import '../providers/groups_provider.dart';
 
-// Shows the archived chats. The rows are drawn by the Home screen
-// (rowBuilder), so they look and behave exactly like the main list.
-class ArchivedChatsScreen extends StatelessWidget {
+class ArchivedChatsScreen extends StatefulWidget {
   final ChatListProvider chatList;
   final ContactsProvider contactsProvider;
   final GroupsProvider groupsProvider;
@@ -27,8 +25,38 @@ class ArchivedChatsScreen extends StatelessWidget {
     required this.rowBuilder,
   });
 
-  Future<void> _unarchiveSelected(BuildContext context) async {
-    final ids = selection.selectedIds; // a copy of the selected chat ids
+  @override
+  State<ArchivedChatsScreen> createState() => _ArchivedChatsScreenState();
+}
+
+class _ArchivedChatsScreenState extends State<ArchivedChatsScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  bool _searching = false;
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _openSearch() => setState(() => _searching = true);
+
+  void _closeSearch() {
+    _searchController.clear();
+    setState(() {
+      _searching = false;
+      _query = '';
+    });
+  }
+
+  void _clearText() {
+    _searchController.clear();
+    setState(() => _query = '');
+  }
+
+  Future<void> _unarchiveSelected() async {
+    final ids = widget.selection.selectedIds; // a copy of the selected ids
     if (ids.isEmpty) return;
 
     final l = context.l10n;
@@ -36,8 +64,8 @@ class ArchivedChatsScreen extends StatelessWidget {
     final count = ids.length;
 
     try {
-      await chatList.unarchiveChats(ids);
-      selection.clear();
+      await widget.chatList.unarchiveChats(ids);
+      widget.selection.clear();
       messenger.showSnackBar(
         SnackBar(
           content: Text(
@@ -60,26 +88,31 @@ class ArchivedChatsScreen extends StatelessWidget {
 
     return ListenableBuilder(
       listenable: Listenable.merge([
-        chatList,
-        contactsProvider,
-        groupsProvider,
-        selection,
+        widget.chatList,
+        widget.contactsProvider,
+        widget.groupsProvider,
+        widget.selection,
       ]),
       builder: (context, _) {
+        final selection = widget.selection;
         final selecting = selection.isSelecting;
 
-        final rows = chatList.buildRows(
-          contacts: contactsProvider.contacts,
-          groups: groupsProvider.groups,
-          query: '',
+        final rows = widget.chatList.buildRows(
+          contacts: widget.contactsProvider.contacts,
+          groups: widget.groupsProvider.groups,
+          query: _query,
           archived: true,
         );
 
         return PopScope(
-          // the back button leaves selection mode first
-          canPop: !selecting,
+          canPop: !selecting && !_searching,
           onPopInvokedWithResult: (didPop, result) {
-            if (!didPop && selecting) selection.clear();
+            if (didPop) return;
+            if (selecting) {
+              selection.clear();
+            } else if (_searching) {
+              _closeSearch();
+            }
           },
           child: Scaffold(
             backgroundColor: p.background,
@@ -93,14 +126,46 @@ class ArchivedChatsScreen extends StatelessWidget {
                 icon: const Icon(AppIcons.back),
                 onPressed: selection.clear,
               )
-                  : null,
-              title: Text(
-                selecting ? '${selection.count}' : l.archived,
+                  : (_searching
+                  ? IconButton(
+                icon: const Icon(AppIcons.back),
+                onPressed: _closeSearch,
+              )
+                  : null),
+              title: selecting
+                  ? Text(
+                '${selection.count}',
                 style: const TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w600,
                 ),
-              ),
+              )
+                  : (_searching
+                  ? TextField(
+                controller: _searchController,
+                autofocus: true,
+                cursorColor: Colors.white,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 17,
+                ),
+                onChanged: (value) => setState(() => _query = value),
+                decoration: InputDecoration(
+                  hintText: l.searchHint,
+                  hintStyle: const TextStyle(
+                    color: AppColors.onEmeraldHint,
+                    fontSize: 17,
+                  ),
+                  border: InputBorder.none,
+                ),
+              )
+                  : Text(
+                l.archived,
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w600,
+                ),
+              )),
               actions: selecting
                   ? [
                 IconButton(
@@ -109,17 +174,37 @@ class ArchivedChatsScreen extends StatelessWidget {
                     AppIcons.unarchive,
                     color: Colors.white,
                   ),
-                  onPressed: () => _unarchiveSelected(context),
+                  onPressed: _unarchiveSelected,
                 ),
                 const SizedBox(width: 8),
               ]
-                  : null,
+                  : [
+                if (!_searching)
+                  IconButton(
+                    tooltip: l.search,
+                    icon: const Icon(AppIcons.search, color: Colors.white),
+                    onPressed: _openSearch,
+                  )
+                else if (_query.isNotEmpty)
+                  IconButton(
+                    icon: const Icon(AppIcons.close, color: Colors.white),
+                    onPressed: _clearText,
+                  ),
+              ],
             ),
             body: rows.isEmpty
                 ? Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
-                child: Column(
+                child: _query.isNotEmpty
+                // searching, but nothing matches
+                    ? Text(
+                  l.noResults,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: p.textSoft, fontSize: 17),
+                )
+                // nothing is archived
+                    : Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
@@ -154,7 +239,8 @@ class ArchivedChatsScreen extends StatelessWidget {
                 endIndent: 16,
                 color: p.divider,
               ),
-              itemBuilder: (context, index) => rowBuilder(rows[index]),
+              itemBuilder: (context, index) =>
+                  widget.rowBuilder(rows[index]),
             ),
           ),
         );

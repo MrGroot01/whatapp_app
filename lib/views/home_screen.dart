@@ -16,6 +16,7 @@ import '../services/message_sync_service.dart';
 import '../models/chat_row.dart';
 import '../models/contact.dart';
 import '../providers/chat_list_provider.dart';
+import '../providers/updates_provider.dart';
 import '../providers/chat_selection_provider.dart';
 import '../providers/contacts_provider.dart';
 import '../providers/groups_provider.dart';
@@ -61,6 +62,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final GroupsProvider _groupsProvider = GroupsProvider();
   final ChatListProvider _chatList = ChatListProvider();
   final ProfileProvider _profile = ProfileProvider();
+  final UpdatesProvider _updates = UpdatesProvider(contacts: const []);
 
   @override
   void initState() {
@@ -106,6 +108,9 @@ class _HomeScreenState extends State<HomeScreen> {
     _selection.dispose();
     _chatList.dispose(); // also stops every last-message listener
     _profile.dispose(); // also stops the profile photo listener
+    super.dispose();
+    _profile.dispose(); // also stops the profile photo listener
+    _updates.dispose(); // also stops the status listeners
     super.dispose();
   }
 
@@ -298,7 +303,6 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  // Archive the selected chats: only a flag is saved, no message is touched
   Future<void> _archiveSelected() async {
     final ids = _selection.selectedIds; // a copy of the selected chat ids
     if (_currentUid == null || ids.isEmpty) return;
@@ -566,9 +570,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // the "Archived" row at the top of the chat list
-  // the "Archived" row at the top of the chat list
-  // the "Archived" row at the top of the chat list
   Widget _buildArchivedRow() {
     final p = context.palette;
     final l = context.l10n;
@@ -773,6 +774,10 @@ class _HomeScreenState extends State<HomeScreen> {
     final uid = _currentUid;
     final selecting = selection.isSelecting;
     final contacts = contactsState.contacts;
+    final statusContacts = contacts
+        .map((c) => StatusContact(id: c.id, name: c.name, color: c.color))
+        .toList();
+    _updates.setContacts(statusContacts); // does nothing if unchanged
 
     return PopScope(
       // the phone's back button leaves delete mode first
@@ -885,10 +890,28 @@ class _HomeScreenState extends State<HomeScreen> {
               label: l.chats,
             ),
             NavigationDestination(
-              icon: const Icon(AppIcons.updatesTab),
-              selectedIcon: Icon(
-                AppIcons.updatesTabSelected,
-                color: p.accent,
+              icon: ListenableBuilder(
+                listenable: _updates,
+                builder: (_, _) =>Badge(
+                  smallSize: 12,
+                  alignment: AlignmentDirectional.topEnd,
+                  offset: const Offset(2, -2),
+                  backgroundColor: AppColors.emerald,
+                  isLabelVisible: _updates.recent.isNotEmpty,
+                  child: const Icon(AppIcons.updatesTab),
+                ),
+              ),
+              selectedIcon: ListenableBuilder(
+                listenable: _updates,
+                builder: (_, _) => Badge(
+                  smallSize: 10,
+                  backgroundColor: AppColors.emerald,
+                  isLabelVisible: _updates.recent.isNotEmpty,
+                  child: Icon(
+                    AppIcons.updatesTabSelected,
+                    color: p.accent,
+                  ),
+                ),
               ),
               label: l.updates,
             ),
@@ -897,17 +920,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
         // Updates tab shows the status screen
         body: _tab == 1
-            ? UpdatesScreen(
-          contacts: contacts
-              .map(
-                (c) => StatusContact(
-              id: c.id,
-              name: c.name,
-              color: c.color,
-            ),
-          )
-              .toList(),
-        )
+            ? UpdatesScreen(provider: _updates)
             : Column(
           children: [
             Consumer<SearchProvider>(

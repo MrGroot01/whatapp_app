@@ -20,11 +20,9 @@ class ChatListProvider extends ChangeNotifier {
   final Map<String, int> _clearedAt = {};
   StreamSubscription<DatabaseEvent>? _clearedSub;
 
-  // chats I archived (the ids saved in users/{me}/archivedChats)
   final Set<String> _archived = {};
   StreamSubscription<DatabaseEvent>? _archivedSub;
 
-  // group id -> time of the newest message I have seen (users/{me}/lastRead)
   final Map<String, int> _lastRead = {};
   StreamSubscription<DatabaseEvent>? _lastReadSub;
 
@@ -108,23 +106,16 @@ class ChatListProvider extends ChangeNotifier {
   bool isHidden(String chatId) {
     return _clearedAt.containsKey(chatId) && visibleLast(chatId) == null;
   }
-
-  // is this chat in the Archived list?
   bool isArchived(String chatId) => _archived.contains(chatId);
-
-  // a copy of all archived chat ids
   Set<String> get archivedIds => Set<String>.of(_archived);
-
-  // does this chat have a message I have not read?
   bool isUnread(String chatId, {required bool isGroup}) {
     final m = visibleLast(chatId);
     if (m == null) return false;
-    if (m.senderId == _me) return false; // my own message
+    if (m.senderId == _me) return false;
     if (isGroup) return m.timeMs > (_lastRead[chatId] ?? 0);
-    return m.status < 2; // 2 = read
+    return m.status < 2;
   }
 
-  // true when any archived chat has an unread message (no count, just yes/no)
   bool hasUnreadArchived({
     required List<Contact> contacts,
     required List<GroupItem> groups,
@@ -139,8 +130,6 @@ class ChatListProvider extends ChangeNotifier {
     return false;
   }
 
-  // archived = false -> the main chat list (archived chats are left out)
-  // archived = true  -> only the archived chats (for the Archived screen)
   List<ChatRow> buildRows({
     required List<Contact> contacts,
     required List<GroupItem> groups,
@@ -253,7 +242,6 @@ class ChatListProvider extends ChangeNotifier {
     );
   }
 
-  // Archive: only a flag is saved. No message or media is touched.
   Future<void> archiveChats(Set<String> chatIds) async {
     final me = _me;
     if (me.isEmpty || chatIds.isEmpty) return;
@@ -266,7 +254,6 @@ class ChatListProvider extends ChangeNotifier {
     );
   }
 
-  // Unarchive: the flag is removed (null removes a value in Firebase).
   Future<void> unarchiveChats(Set<String> chatIds) async {
     final me = _me;
     if (me.isEmpty || chatIds.isEmpty) return;

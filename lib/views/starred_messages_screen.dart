@@ -19,7 +19,6 @@ class StarredMessagesScreen extends StatefulWidget {
 
   // what happens when a starred message is tapped
   final void Function(BuildContext context, StarredMessage message) onOpen;
-
   const StarredMessagesScreen({
     super.key,
     this.chatId,
