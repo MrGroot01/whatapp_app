@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
+import '../core/app_links.dart';
 
 import '../core/app_icons.dart';
 import '../core/app_localization.dart';
@@ -132,11 +134,25 @@ class _SettingsViewState extends State<_SettingsView> {
     );
   }
 
+  // share the app download link (the phone's normal share sheet)
+  Future<void> _shareApp() async {
+    final l = context.l10n;
+    try {
+      await SharePlus.instance.share(
+        ShareParams(text: l.shareAppMessage(AppLinks.download)),
+      );
+    } catch (e) {
+      debugPrint('[Settings] Share app failed: $e');
+      _showMessage(l.couldNotShareApp);
+    }
+  }
+
   // the action of a row (null = the row does nothing yet)
   VoidCallback? _actionFor(SettingsItem item) {
     if (item.id == 'language') return _openLanguage;
     if (item.id == 'theme') return _chooseTheme;
     if (item.id == 'starred') return _openStarred;
+    if (item.id == 'share') return _shareApp;
     return null;
   }
 
@@ -436,6 +452,12 @@ class _SettingsViewState extends State<_SettingsView> {
         l.settingsLanguage,
         languageName,
         id: 'language',
+      ),
+      SettingsItem(
+        Icons.share_outlined,
+        l.shareApp,
+        l.shareAppSub,
+        id: 'share',
       ),
       SettingsItem(
         AppIcons.settingsHelp,

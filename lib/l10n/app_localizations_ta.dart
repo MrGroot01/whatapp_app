@@ -1694,4 +1694,19 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get newBadge => 'புதியது';
+
+  @override
+  String get shareApp => 'ஆப்பைப் பகிருங்கள்';
+
+  @override
+  String get shareAppSub => 'நண்பர்களுக்கு பதிவிறக்க இணைப்பை அனுப்புங்கள்';
+
+  @override
+  String shareAppMessage(String link) {
+    return 'Velora-வில் என்னுடன் சேருங்கள்! ஆப்பை இங்கே நிறுவுங்கள்: $link';
+  }
+
+  @override
+  String get couldNotShareApp =>
+      'ஆப்பைப் பகிர முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
 }

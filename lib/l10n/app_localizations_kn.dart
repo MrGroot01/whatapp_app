@@ -1691,4 +1691,19 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get newBadge => 'ಹೊಸದು';
+
+  @override
+  String get shareApp => 'ಆ್ಯಪ್ ಹಂಚಿಕೊಳ್ಳಿ';
+
+  @override
+  String get shareAppSub => 'ಸ್ನೇಹಿತರಿಗೆ ಡೌನ್‌ಲೋಡ್ ಲಿಂಕ್ ಕಳುಹಿಸಿ';
+
+  @override
+  String shareAppMessage(String link) {
+    return 'Velora ನಲ್ಲಿ ನನ್ನೊಂದಿಗೆ ಸೇರಿ! ಆ್ಯಪ್ ಅನ್ನು ಇಲ್ಲಿ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ: $link';
+  }
+
+  @override
+  String get couldNotShareApp =>
+      'ಆ್ಯಪ್ ಹಂಚಿಕೊಳ್ಳಲು ಆಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 }

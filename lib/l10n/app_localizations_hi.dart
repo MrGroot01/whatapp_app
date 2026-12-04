@@ -1673,4 +1673,19 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get newBadge => 'नया';
+
+  @override
+  String get shareApp => 'ऐप शेयर करें';
+
+  @override
+  String get shareAppSub => 'दोस्तों को डाउनलोड लिंक भेजें';
+
+  @override
+  String shareAppMessage(String link) {
+    return 'Velora पर मेरे साथ जुड़ें! ऐप यहाँ से इंस्टॉल करें: $link';
+  }
+
+  @override
+  String get couldNotShareApp =>
+      'ऐप शेयर नहीं हो सका। कृपया फिर से कोशिश करें।';
 }

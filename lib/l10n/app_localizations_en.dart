@@ -1683,4 +1683,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newBadge => 'New';
+
+  @override
+  String get shareApp => 'Share app';
+
+  @override
+  String get shareAppSub => 'Send the download link to friends';
+
+  @override
+  String shareAppMessage(String link) {
+    return 'Join me on Velora! Install the app here: $link';
+  }
+
+  @override
+  String get couldNotShareApp => 'Could not share the app. Please try again.';
 }

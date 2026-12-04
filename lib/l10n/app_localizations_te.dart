@@ -1694,4 +1694,19 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get newBadge => 'కొత్తది';
+
+  @override
+  String get shareApp => 'యాప్‌ను షేర్ చేయి';
+
+  @override
+  String get shareAppSub => 'స్నేహితులకు డౌన్‌లోడ్ లింక్ పంపండి';
+
+  @override
+  String shareAppMessage(String link) {
+    return 'Velora లో నాతో చేరండి! యాప్‌ను ఇక్కడ ఇన్‌స్టాల్ చేయండి: $link';
+  }
+
+  @override
+  String get couldNotShareApp =>
+      'యాప్‌ను షేర్ చేయలేకపోయాం. దయచేసి మళ్లీ ప్రయత్నించండి.';
 }
