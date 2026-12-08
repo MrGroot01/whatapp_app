@@ -141,7 +141,7 @@ class ChatExportService {
                 ),
               ),
               pw.SizedBox(height: 2),
-              if (photo != null) photo,
+              ? photo,
               if (body.isNotEmpty)
                 pw.Text(body, style: const pw.TextStyle(fontSize: 11)),
             ],
