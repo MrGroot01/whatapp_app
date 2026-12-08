@@ -16,8 +16,6 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  // true  = the user must click the link in the verification email
-  // false = anyone with a correct password can log in
   static const bool requireVerifiedEmail = false;
 
   final formKey = GlobalKey<FormState>();
@@ -60,7 +58,6 @@ class _LoginScreenState extends State<LoginScreen> {
       case 'user-not-found':
       case 'invalid-credential':
       case 'wrong-password':
-      // Firebase uses one answer for "no account" and "wrong password"
         return l.loginCredentials;
       case 'user-disabled':
         return l.accountDisabled;
@@ -90,7 +87,6 @@ class _LoginScreenState extends State<LoginScreen> {
         password: passwordController.text,
       );
 
-      // get the latest "email verified" status from Firebase
       await credential.user?.reload();
       final user = FirebaseAuth.instance.currentUser;
 
@@ -116,7 +112,6 @@ class _LoginScreenState extends State<LoginScreen> {
             (route) => false,
       );
     } on FirebaseAuthException catch (e) {
-      // the exact reason shows in the Run console
       debugPrint('Login failed: ${e.code}');
       if (!mounted) return;
       setState(() {
@@ -132,8 +127,6 @@ class _LoginScreenState extends State<LoginScreen> {
       });
     }
   }
-
-  // sign in again only to send the email, then sign out
   Future<void> resendVerification() async {
     setState(() => isLoading = true);
 
@@ -165,8 +158,6 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  // opens the "Forgot password?" bottom sheet.
-  // The email typed on this screen is copied into the sheet.
   Future<void> openForgotPassword() async {
     await showForgotPasswordSheet(
       context,
@@ -337,7 +328,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     validator: validatePassword,
                   ),
 
-                  // "Forgot password?" link
                   Align(
                     alignment: Alignment.centerRight,
                     child: TextButton(

@@ -7,9 +7,8 @@ import 'package:flutter/material.dart';
 import '../core/app_text.dart';
 import 'message_sync_service.dart';
 
-// A saved contact chosen for a group
 class PickedContact {
-  final String id; // the account id
+  final String id;
   final String name;
   final String phone;
   final String countryCode;
@@ -22,7 +21,6 @@ class PickedContact {
   });
 }
 
-// What the "create group" flow gives back
 class GroupRef {
   final String id;
   final String name;
@@ -30,11 +28,10 @@ class GroupRef {
   const GroupRef(this.id, this.name);
 }
 
-// How a member is shown (name + number)
 class MemberInfo {
   final String name;
   final String phone;
-  final bool saved; // true = this person is in my saved contacts
+  final bool saved;
 
   const MemberInfo({
     required this.name,
@@ -43,13 +40,12 @@ class MemberInfo {
   });
 }
 
-// One group, as stored in Firebase at groups/<groupId>
 class GroupItem {
   final String id;
   final String name;
   final String createdBy;
-  final List<String> members; // account ids
-  final Set<String> admins; // account ids
+  final List<String> members;
+  final Set<String> admins;
 
   const GroupItem({
     required this.id,
@@ -86,12 +82,6 @@ class GroupItem {
   }
 }
 
-// Everything that creates or changes a group.
-//
-// Firebase layout:
-//   groups/<groupId>                 name, createdBy, createdAt, admins, members
-//   users/<uid>/groups/<groupId>     true   (the list shown on each member's home screen)
-//   chats/<groupId>/messages         the group messages (same format as 1-to-1 chats)
 class GroupService {
   GroupService._();
 
@@ -100,7 +90,6 @@ class GroupService {
 
   static String get _me => FirebaseAuth.instance.currentUser?.uid ?? '';
 
-  // the same colours the rest of the app uses for avatars
   static Color colorFor(String key) {
     const colors = [
       Color(0xFFE91E63),
@@ -123,7 +112,6 @@ class GroupService {
     }
   }
 
-  // ---------- CREATE ----------
   static Future<GroupRef> createGroup({
     required String name,
     required List<String> memberIds,
@@ -132,7 +120,6 @@ class GroupService {
     if (me.isEmpty) throw Exception(AppText.l.pleaseLogInAgain);
     _needInternet();
 
-    // the id has no "_" so it can never look like a 1-to-1 chat id
     final key = _db.ref('groups').push().key!;
     final id = 'grp${key.replaceAll('_', '-')}';
 
@@ -149,7 +136,6 @@ class GroupService {
       'members': members,
     }).timeout(_timeout);
 
-    // put the group on every member's home screen
     await Future.wait(
       members.keys.map(
             (uid) => _db.ref('users/$uid/groups/$id').set(true).timeout(_timeout),
@@ -159,7 +145,6 @@ class GroupService {
     return GroupRef(id, name);
   }
 
-  // ---------- CHANGE ----------
   static Future<void> renameGroup(String groupId, String name) async {
     _needInternet();
     await _db.ref('groups/$groupId/name').set(name).timeout(_timeout);
@@ -173,7 +158,6 @@ class GroupService {
     }
   }
 
-  // an admin removes somebody
   static Future<void> removeMember(String groupId, String uid) async {
     _needInternet();
     await _db.ref('groups/$groupId/members/$uid').remove().timeout(_timeout);
@@ -181,7 +165,6 @@ class GroupService {
     await _db.ref('users/$uid/groups/$groupId').remove().timeout(_timeout);
   }
 
-  // I leave the group
   static Future<void> leaveGroup(GroupItem g) async {
     final me = _me;
     if (me.isEmpty) throw Exception(AppText.l.pleaseLogInAgain);
@@ -189,7 +172,6 @@ class GroupService {
 
     final others = g.members.where((m) => m != me).toList();
 
-    // the last person leaves: the group is deleted
     if (others.isEmpty) {
       try {
         await _db.ref('groups/${g.id}').remove().timeout(_timeout);
@@ -199,7 +181,6 @@ class GroupService {
         debugPrint('Could not delete the empty group: $e');
       }
     } else {
-      // I am the only admin: the next member becomes admin before I go
       final otherAdmins = g.admins.where((a) => a != me && others.contains(a));
       if (g.admins.contains(me) && otherAdmins.isEmpty) {
         await _db
@@ -214,9 +195,6 @@ class GroupService {
     await _db.ref('users/$me/groups/${g.id}').remove().timeout(_timeout);
   }
 
-  // ---------- NAMES ----------
-  // account id -> the name and number to show.
-  // A saved contact shows the name I saved; anybody else shows "~ their name".
   static Future<Map<String, MemberInfo>> resolveMembers(
       Iterable<String> ids,
       ) async {

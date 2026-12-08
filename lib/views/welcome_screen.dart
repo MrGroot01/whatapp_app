@@ -18,7 +18,6 @@ class WelcomeScreen extends StatelessWidget {
     );
   }
 
-  // Sign up first. When the account is created, go to Login.
   Future<void> _openSignup(BuildContext context) async {
     final email = await Navigator.push<String>(
       context,
@@ -44,7 +43,6 @@ class WelcomeScreen extends StatelessWidget {
     final l = context.l10n;
     final p = context.palette;
 
-    // light (white) clock and icons on top of the green header
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(
         statusBarColor: Colors.transparent,
@@ -53,7 +51,6 @@ class WelcomeScreen extends StatelessWidget {
         backgroundColor: p.background,
         body: Column(
           children: [
-            // ---------- TOP: green curved header with logo and brand ----------
             Expanded(
               flex: 5,
               child: Container(
@@ -74,7 +71,6 @@ class WelcomeScreen extends StatelessWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      // LOGO: a bigger white circle with the chat icon
                       Container(
                         width: 120,
                         height: 120,
@@ -97,7 +93,6 @@ class WelcomeScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 28),
 
-                      // BRAND NAME (the same in every language)
                       Text(
                         AppStrings.appName.toUpperCase(),
                         style: const TextStyle(
@@ -123,7 +118,6 @@ class WelcomeScreen extends StatelessWidget {
               ),
             ),
 
-            // ---------- BOTTOM: tagline, three perks, buttons ----------
             Expanded(
               flex: 4,
               child: SafeArea(
@@ -197,7 +191,6 @@ class WelcomeScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
 
-                      // NEW USERS
                       TextButton(
                         onPressed: () => _openSignup(context),
                         child: Text.rich(
@@ -231,7 +224,6 @@ class WelcomeScreen extends StatelessWidget {
   }
 }
 
-// One small perk: round icon with a label below
 class _Perk extends StatelessWidget {
   final IconData icon;
   final String label;

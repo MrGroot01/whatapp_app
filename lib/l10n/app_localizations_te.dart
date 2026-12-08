@@ -1709,4 +1709,43 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get couldNotShareApp =>
       'యాప్‌ను షేర్ చేయలేకపోయాం. దయచేసి మళ్లీ ప్రయత్నించండి.';
+
+  @override
+  String get exportChat => 'చాట్‌ను ఎగుమతి చేయండి';
+
+  @override
+  String get exportDateRange => 'తేదీ పరిధి';
+
+  @override
+  String get exportAllMessages => 'అన్ని సందేశాలు';
+
+  @override
+  String get exportCustomRange => 'అనుకూల తేదీ పరిధి';
+
+  @override
+  String get exportFrom => 'నుండి';
+
+  @override
+  String get exportTo => 'వరకు';
+
+  @override
+  String get exportMedia => 'మీడియా';
+
+  @override
+  String get exportWithoutMedia => 'మీడియా లేకుండా';
+
+  @override
+  String get exportIncludeMedia => 'మీడియాతో సహా';
+
+  @override
+  String get exportButton => 'ఎగుమతి';
+
+  @override
+  String get exportNoMessages => 'ఈ తేదీ పరిధిలో సందేశాలు లేవు';
+
+  @override
+  String get exportCreating => 'PDF తయారవుతోంది...';
+
+  @override
+  String get exportFailed => 'PDF తయారు చేయలేకపోయాము';
 }

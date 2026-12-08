@@ -11,7 +11,7 @@ import 'new_group_screen.dart';
 
 class GroupMemberPickerScreen extends StatelessWidget {
   final bool addMode;
-  final Set<String> excludeIds; // people who are already in the group
+  final Set<String> excludeIds;
 
   const GroupMemberPickerScreen({
     super.key,
@@ -38,7 +38,6 @@ class _PickerView extends StatefulWidget {
 }
 
 class _PickerViewState extends State<_PickerView> {
-  // only the search box lives here (pure UI state)
   final searchController = TextEditingController();
 
   @override
@@ -78,7 +77,6 @@ class _PickerViewState extends State<_PickerView> {
     );
   }
 
-  // the people you ticked, shown above the list
   Widget _selectedRow(MemberPickerProvider picker) {
     final p = context.palette;
     final selected = picker.selected;
@@ -223,7 +221,6 @@ class _PickerViewState extends State<_PickerView> {
   Widget build(BuildContext context) {
     final p = context.palette;
 
-    // rebuilds whenever the provider changes (loaded, ticked, search...)
     final picker = context.watch<MemberPickerProvider>();
     final selectedCount = picker.selectedCount;
 

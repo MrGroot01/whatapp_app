@@ -6,8 +6,6 @@ import '../core/app_localization.dart';
 import '../core/app_theme.dart';
 import '../services/group_service.dart';
 
-// Step 2 of "New group": type the group name and create it.
-// Gives back a GroupRef when the group was created.
 class NewGroupScreen extends StatefulWidget {
   final List<PickedContact> members;
 

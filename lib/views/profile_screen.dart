@@ -30,19 +30,17 @@ class _ProfileView extends StatefulWidget {
 }
 
 class _ProfileViewState extends State<_ProfileView> {
-  // only the form lives here (pure UI state)
   final formKey = GlobalKey<FormState>();
   final nameController = TextEditingController();
 
-  bool _nameTouched = false; // the user typed in the name box
-  String? _errorMessage; // the red box under the form
+  bool _nameTouched = false;
+  String? _errorMessage;
 
   @override
   void initState() {
     super.initState();
     final account = context.read<AccountProvider>();
 
-    // start with the name we already know (the Firebase display name)
     nameController.text = account.savedName;
 
     account.onNameChanged = (name) {
@@ -60,7 +58,6 @@ class _ProfileViewState extends State<_ProfileView> {
       !account.savingName &&
           nameController.text.trim() != account.savedName.trim();
 
-  // ---------- SAVE THE NAME ----------
   Future<void> _saveName() async {
     final account = context.read<AccountProvider>();
     if (account.savingName) return;
@@ -70,7 +67,6 @@ class _ProfileViewState extends State<_ProfileView> {
     FocusScope.of(context).unfocus();
     setState(() => _errorMessage = null);
 
-    // the provider does the work and gives back null or an error text
     final error = await account.saveName(nameController.text);
     if (!mounted) return;
 
@@ -85,7 +81,6 @@ class _ProfileViewState extends State<_ProfileView> {
     );
   }
 
-  // ---------- UI ----------
   Widget _initialAvatar(String displayName) {
     return Center(
       child: Text(
@@ -171,7 +166,6 @@ class _ProfileViewState extends State<_ProfileView> {
     );
   }
 
-  // a greyed, read-only box with a lock icon
   Widget _lockedField({
     required String label,
     required IconData icon,
@@ -201,7 +195,6 @@ class _ProfileViewState extends State<_ProfileView> {
     final l = context.l10n;
     final p = context.palette;
 
-    // rebuilds whenever the provider changes (name, picture, saving...)
     final account = context.watch<AccountProvider>();
 
     final fullPhone = account.fullPhone;
@@ -226,7 +219,6 @@ class _ProfileViewState extends State<_ProfileView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // PICTURE (change it from Settings with the camera button)
                 Center(
                   child: Container(
                     padding: const EdgeInsets.all(4),
@@ -298,7 +290,6 @@ class _ProfileViewState extends State<_ProfileView> {
                 ),
                 const SizedBox(height: 18),
 
-                // EMAIL (read-only)
                 _lockedField(
                   label: l.email,
                   icon: AppIcons.email,

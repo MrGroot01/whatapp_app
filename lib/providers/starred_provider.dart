@@ -14,18 +14,16 @@ class StarredProvider extends ChangeNotifier {
   bool _loading = true;
   bool _started = false;
   bool _disposed = false;
-  int _loadId = 0; // ignores an older load that finishes late
+  int _loadId = 0;
 
   List<StarredMessage> get items => _items;
   bool get loading => _loading;
 
   static String _key(String chatId, String messageId) => '$chatId|$messageId';
 
-  // is this message starred? (used by the long-press menu)
   bool isStarred(String chatId, String messageId) =>
       _keys.contains(_key(chatId, messageId));
 
-  // called once when the screen opens
   void start() {
     if (_started) return;
     _started = true;
@@ -33,7 +31,6 @@ class StarredProvider extends ChangeNotifier {
     StarredService.startSync();
     StarredService.version.addListener(_reload);
     _reload();
-    // remove the stars whose 30 days are over
     unawaited(StarredService.purgeExpired(myUid));
   }
 
@@ -63,7 +60,6 @@ class StarredProvider extends ChangeNotifier {
   Future<void> unstar(String chatId, String messageId) =>
       StarredService.unstar(myUid, chatId, messageId);
 
-  // remove several stars (the delete icon in selection mode)
   Future<void> unstarMany(List<StarredMessage> list) async {
     for (final s in list) {
       await StarredService.unstar(myUid, s.chatId, s.messageId);

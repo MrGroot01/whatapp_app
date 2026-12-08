@@ -20,15 +20,12 @@ class OtpScreen extends StatefulWidget {
 }
 
 class _OtpScreenState extends State<OtpScreen> {
-  // true  = verify automatically right after the code is filled
-  // false = the user taps the Verify button
   static const bool autoVerify = true;
 
-  // ---------- TIMING (change these numbers if you want) ----------
-  static const Duration bannerDelay = Duration(seconds: 1); // message pops up
-  static const Duration fillDelay = Duration(seconds: 3); // code fills itself
-  static const Duration verifyDelay = Duration(seconds: 3); // after fill -> Login
-  static const Duration bannerHide = Duration(seconds: 6); // message goes away
+  static const Duration bannerDelay = Duration(seconds: 1);
+  static const Duration fillDelay = Duration(seconds: 3);
+  static const Duration verifyDelay = Duration(seconds: 3);
+  static const Duration bannerHide = Duration(seconds: 6);
 
   final otpController = TextEditingController();
   final List<Timer> timers = [];
@@ -58,17 +55,12 @@ class _OtpScreenState extends State<OtpScreen> {
     super.dispose();
   }
 
-  // ---------- AUTOFILL ----------
   void later(Duration delay, VoidCallback action) {
     timers.add(Timer(delay, () {
       if (mounted) action();
     }));
   }
 
-  // 1) the "message" banner slides in
-  // 2) the code is filled automatically
-  // 3) a few seconds later it verifies by itself (autoVerify)
-  // 4) the banner hides
   void simulateIncomingOtp() {
     for (final t in timers) {
       t.cancel();
@@ -88,13 +80,11 @@ class _OtpScreenState extends State<OtpScreen> {
     setState(() => errorText = null);
     HapticFeedback.lightImpact();
 
-    // wait so the user can SEE the code filled, then verify
     if (autoVerify) {
       later(verifyDelay, onVerifyPressed);
     }
   }
 
-  // ---------- RESEND ----------
   void startResendTimer() {
     resendTimer?.cancel();
     resendTimer = Timer.periodic(const Duration(seconds: 1), (t) {
@@ -124,7 +114,6 @@ class _OtpScreenState extends State<OtpScreen> {
     simulateIncomingOtp();
   }
 
-  // ---------- VERIFY ----------
   void onVerifyPressed() {
     if (finished) return;
 
@@ -138,15 +127,12 @@ class _OtpScreenState extends State<OtpScreen> {
 
     if (entered == currentOtp) {
       finished = true;
-      // tell the Sign up screen: the OTP is correct
-      // (the Sign up screen then goes back to the Login page)
       Navigator.pop(context, true);
     } else {
       setState(() => errorText = l.wrongOtp);
     }
   }
 
-  // ---------- UI PIECES ----------
   OutlineInputBorder border(Color color) {
     return OutlineInputBorder(
       borderRadius: BorderRadius.circular(14),
@@ -154,7 +140,6 @@ class _OtpScreenState extends State<OtpScreen> {
     );
   }
 
-  // the "incoming SMS" banner that slides down from the top
   Widget buildMessageBanner() {
     final l = context.l10n;
     final p = context.palette;
@@ -387,7 +372,6 @@ class _OtpScreenState extends State<OtpScreen> {
             ),
           ),
 
-          // the "incoming message" banner
           buildMessageBanner(),
         ],
       ),

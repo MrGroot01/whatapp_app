@@ -288,10 +288,10 @@
     "blockContact": "Block contact",
     "disappearingChatHelp": "New messages in this chat will disappear after the time you choose.",
     "couldNotChangeSetting": "Could not change the setting. Check your internet.",
-    "notificationSettingsMsg": "Notification settings",
-    "mediaVisibilitySettingsMsg": "Media visibility settings",
-    "encryptionMsg": "This app does not currently implement end-to-end encryption.",
-    "blockingNotImplemented": "Contact blocking is not implemented yet.",
+    "notificationSettingsMsg": "Notification settings coming soon",
+    "mediaVisibilitySettingsMsg": "Media visibility settings coming soon",
+    "encryptionMsg": "This app does not currently implement end-to-end encryption.It will coming soon",
+    "blockingNotImplemented": "Contact blocking is not implemented yet.It will coming soon",
 
     "calling": "Calling...",
     "videoCalling": "Video calling...",
@@ -609,6 +609,20 @@
           "shareAppSub": "Send the download link to friends",
           "shareAppMessage": "Join me on Velora! Install the app here: {link}",
           "@shareAppMessage": { "placeholders": { "link": { "type": "String" } } },
-          "couldNotShareApp": "Could not share the app. Please try again."
+          "couldNotShareApp": "Could not share the app. Please try again.",
+
+              "exportChat": "Export chat",
+              "exportDateRange": "Date range",
+              "exportAllMessages": "All messages",
+              "exportCustomRange": "Custom date range",
+              "exportFrom": "From",
+              "exportTo": "To",
+              "exportMedia": "Media",
+              "exportWithoutMedia": "Without media",
+              "exportIncludeMedia": "Include media",
+              "exportButton": "Export",
+              "exportNoMessages": "No messages in this date range",
+              "exportCreating": "Creating PDF...",
+              "exportFailed": "Could not create the PDF"
         }
 

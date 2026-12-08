@@ -4,8 +4,6 @@ import '../../core/app_localization.dart';
 import '../../core/app_theme.dart';
 import '../../services/message_sync_service.dart';
 
-// The slim message at the top of Home and Chat.
-// It takes no space when there is nothing to say.
 class ConnectionBanner extends StatelessWidget {
   const ConnectionBanner({super.key});
 

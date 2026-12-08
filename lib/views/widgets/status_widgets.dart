@@ -6,8 +6,6 @@ import 'package:flutter/material.dart';
 
 import '../../core/app_theme.dart';
 
-// The green ring around an avatar: one segment per status.
-// Segments of statuses I have already seen are grey.
 class StatusRingPainter extends CustomPainter {
   final int count;
   final int seen;
@@ -57,14 +55,13 @@ class StatusRingPainter extends CustomPainter {
       old.count != count || old.seen != seen;
 }
 
-// A profile picture (live from the public profile) with the status ring.
 class StatusAvatar extends StatelessWidget {
   final String uid;
   final String name;
   final Color color;
   final double radius;
-  final int count; // number of statuses (0 = no ring)
-  final int seen; // how many of them I have seen
+  final int count;
+  final int seen;
 
   const StatusAvatar({
     super.key,

@@ -24,28 +24,22 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> decideNextPage() async {
-    // keep the logo on screen for 2 seconds
     await Future.delayed(const Duration(seconds: 2));
 
-    // default: send the user to the Welcome page
     Widget nextPage = const WelcomeScreen();
 
-    // Firebase remembers the logged-in user by itself
     var user = FirebaseAuth.instance.currentUser;
 
     if (user != null) {
       try {
-        // ask the server: does this account still exist and is it enabled?
         await user.reload().timeout(const Duration(seconds: 6));
       } on FirebaseAuthException catch (e) {
         if (e.code == 'user-not-found' ||
             e.code == 'user-disabled' ||
             e.code == 'user-token-expired') {
-          // the account was deleted or disabled: log out on this phone too
           await FirebaseAuth.instance.signOut();
         }
       } catch (_) {
-        // offline or slow network: keep the saved login
       }
 
       user = FirebaseAuth.instance.currentUser;
@@ -81,7 +75,6 @@ class _SplashScreenState extends State<SplashScreen> {
             children: [
               const Spacer(),
 
-              // LOGO IMAGE from assets/icon/app_icon.png
               Container(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(28),
@@ -99,7 +92,6 @@ class _SplashScreenState extends State<SplashScreen> {
                     AppImages.appIcon,
                     width: 120,
                     height: 120,
-                    // if the image is missing, show an icon instead of crashing
                     errorBuilder: (context, error, stackTrace) => const Icon(
                       AppIcons.logo,
                       size: 90,
@@ -110,7 +102,6 @@ class _SplashScreenState extends State<SplashScreen> {
               ),
               const SizedBox(height: 28),
 
-              // BRAND NAME (the same in every language)
               Text(
                 AppStrings.appName.toUpperCase(),
                 style: const TextStyle(
@@ -122,7 +113,6 @@ class _SplashScreenState extends State<SplashScreen> {
               ),
               const SizedBox(height: 32),
 
-              // small loading circle
               const SizedBox(
                 width: 26,
                 height: 26,

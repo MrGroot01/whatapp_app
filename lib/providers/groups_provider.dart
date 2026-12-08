@@ -37,7 +37,6 @@ class GroupsProvider extends ChangeNotifier {
           });
         }
 
-        // stop watching groups I left
         for (final id in _groupSubs.keys.toList()) {
           if (!ids.contains(id)) {
             _groupSubs.remove(id)?.cancel();
@@ -46,7 +45,6 @@ class GroupsProvider extends ChangeNotifier {
           }
         }
 
-        // start watching new groups
         for (final id in ids) {
           if (_groupSubs.containsKey(id)) continue;
           onGroupAdded?.call(id);

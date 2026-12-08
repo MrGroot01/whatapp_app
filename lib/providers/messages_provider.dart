@@ -41,29 +41,25 @@ class MessagesProvider extends ChangeNotifier {
 
   bool _loading = true;
   bool _loadError = false;
-  bool _gotRemote = false; // Firebase answered at least once
-  int _disappearMs = 0; // 0 = off
-  int _clearedAtMs = 0; // 0 = I never deleted this chat
-  bool _clearedReady = false; // the "deleted at" note was read
+  bool _gotRemote = false;
+  int _disappearMs = 0;
+  int _clearedAtMs = 0;
+  bool _clearedReady = false;
   final Set<String> _purging = {};
-  int _groupReadMs = 0; // newest group message I have seen (saved in Firebase)
+  int _groupReadMs = 0;
   bool _started = false;
   bool _disposed = false;
 
   List<Message> get messages => _messages;
   bool get loading => _loading;
   bool get loadError => _loadError;
-  // true once Firebase has answered and the "deleted at" note was read
-  // (before that, an empty list does not mean the messages are gone)
   bool get hasServerData => _gotRemote && _clearedReady;
   int get disappearMs => _disappearMs;
 
-  // called once when the chat screen opens
   void start() {
     if (_started) return;
     _started = true;
 
-    // The "deleted at" note comes first, so old messages never flash.
     if (myUid.isEmpty) {
       _clearedReady = true;
     } else {
@@ -111,14 +107,12 @@ class MessagesProvider extends ChangeNotifier {
       notifyListeners();
     });
 
-    // every second: hide + delete messages whose time is over
     _expiryTimer = Timer.periodic(
       const Duration(seconds: 1),
           (_) => _purgeExpired(),
     );
   }
 
-  // ---------- LIVE MESSAGES ----------
   void _onMessagesChanged(DatabaseEvent event) {
     final value = event.snapshot.value;
     final list = <Message>[];
@@ -212,10 +206,6 @@ class MessagesProvider extends ChangeNotifier {
     _rebuildMessages();
   }
 
-
-  // Groups have no per-person read ticks. So I save the time of the newest
-  // message I have seen: users/{me}/lastRead/{groupId}. Only this screen
-  // writes it, so it is only saved while the group chat is open.
   Future<void> _markGroupRead(List<Message> list) async {
     if (myUid.isEmpty || list.isEmpty) return;
 

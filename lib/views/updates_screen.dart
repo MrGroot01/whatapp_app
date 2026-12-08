@@ -38,7 +38,6 @@ class _UpdatesView extends StatefulWidget {
 class _UpdatesViewState extends State<_UpdatesView> {
   final ImagePicker _picker = ImagePicker();
 
-  // ---------- ADD A STATUS ----------
   Future<void> _addText() async {
     await Navigator.push<bool>(
       context,
@@ -139,7 +138,6 @@ class _UpdatesViewState extends State<_UpdatesView> {
     );
   }
 
-  // ---------- OPEN THE VIEWER ----------
   Future<void> _openViewer({
     required String uid,
     required String name,
@@ -149,7 +147,6 @@ class _UpdatesViewState extends State<_UpdatesView> {
   }) async {
     final updates = context.read<UpdatesProvider>();
 
-    // my own statuses start at the first one, others at the first unseen
     final start = mine ? 0 : updates.firstUnseenIndex(items);
 
     await Navigator.push(
@@ -166,11 +163,9 @@ class _UpdatesViewState extends State<_UpdatesView> {
       ),
     );
 
-    // the "seen" marks may have changed
     if (mounted) updates.refresh();
   }
 
-  // ---------- UI ----------
   Widget _sectionTitle(String text) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 6),
@@ -306,7 +301,6 @@ class _UpdatesViewState extends State<_UpdatesView> {
     final l = context.l10n;
     final p = context.palette;
 
-    // rebuilds whenever the provider changes (new status, tick, contacts...)
     final updates = context.watch<UpdatesProvider>();
 
     final mine = updates.mine;

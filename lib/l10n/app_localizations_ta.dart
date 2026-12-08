@@ -1709,4 +1709,43 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get couldNotShareApp =>
       'ஆப்பைப் பகிர முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get exportChat => 'அரட்டையை ஏற்றுமதி செய்';
+
+  @override
+  String get exportDateRange => 'தேதி வரம்பு';
+
+  @override
+  String get exportAllMessages => 'அனைத்து செய்திகள்';
+
+  @override
+  String get exportCustomRange => 'தனிப்பயன் தேதி வரம்பு';
+
+  @override
+  String get exportFrom => 'இருந்து';
+
+  @override
+  String get exportTo => 'வரை';
+
+  @override
+  String get exportMedia => 'மீடியா';
+
+  @override
+  String get exportWithoutMedia => 'மீடியா இல்லாமல்';
+
+  @override
+  String get exportIncludeMedia => 'மீடியாவுடன்';
+
+  @override
+  String get exportButton => 'ஏற்றுமதி';
+
+  @override
+  String get exportNoMessages => 'இந்த தேதி வரம்பில் செய்திகள் இல்லை';
+
+  @override
+  String get exportCreating => 'PDF உருவாக்கப்படுகிறது...';
+
+  @override
+  String get exportFailed => 'PDF உருவாக்க முடியவில்லை';
 }

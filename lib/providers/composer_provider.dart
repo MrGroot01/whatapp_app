@@ -24,7 +24,7 @@ class ComposerProvider extends ChangeNotifier {
   late final DatabaseReference _messagesRef =
   FirebaseDatabase.instance.ref('chats/$chatId/messages');
 
-  Message? _replyingTo; // null = not replying
+  Message? _replyingTo;
   File? _draftImageFile;
   String _draftImageName = '';
   bool _hasText = false;
@@ -38,7 +38,6 @@ class ComposerProvider extends ChangeNotifier {
   bool get showEmoji => _showEmoji;
   bool get uploading => _uploading;
 
-  // ---------- SMALL STATE ----------
   void setHasText(bool value) {
     if (_hasText == value) return;
     _hasText = value;
@@ -75,8 +74,6 @@ class ComposerProvider extends ChangeNotifier {
     _notify();
   }
 
-  // The reply preview texts stay in English on purpose: they are saved
-  // into Firebase and the other person reads them too.
   static String previewOf(Message m) {
     String t;
     switch (m.type) {
@@ -120,7 +117,6 @@ class ComposerProvider extends ChangeNotifier {
     _notify();
   }
 
-  // ---------- SEND TEXT / PHOTO ----------
   Future<String?> sendMessage(String text) {
     return _enqueueDraft(
       text,
@@ -128,7 +124,6 @@ class ComposerProvider extends ChangeNotifier {
     );
   }
 
-  // ---------- SEND LATER ----------
   Future<String?> scheduleMessage(String text, DateTime when) {
     return _enqueueDraft(
       text,
@@ -137,10 +132,6 @@ class ComposerProvider extends ChangeNotifier {
     );
   }
 
-  // ---------- SCHEDULE A CUSTOM MESSAGE (text + photo + document) ----------
-  // text only        -> one text message
-  // photo (+ text)   -> one photo message, the text is its caption
-  // document         -> one extra message with the file
   Future<String?> scheduleCustom({
     required String text,
     File? imageFile,
@@ -155,7 +146,6 @@ class ComposerProvider extends ChangeNotifier {
     }
 
     try {
-      // check the sizes first, so nothing is half scheduled
       String? imageBase64;
       if (imageFile != null) {
         imageBase64 = base64Encode(await imageFile.readAsBytes());
@@ -259,7 +249,6 @@ class ComposerProvider extends ChangeNotifier {
     }
   }
 
-  // ---------- SHARE A CONTACT ----------
   Future<String?> sendSharedContact({
     required String uid,
     required String name,
@@ -288,8 +277,6 @@ class ComposerProvider extends ChangeNotifier {
     }
   }
 
-  // documents are saved inside Realtime Database as Base64 (free plan,
-  // no Firebase Storage). Limit: 3 MB.
   static const int maxDocBytes = 3 * 1024 * 1024;
 
   Future<String?> sendDocument(File file, String name) async {
@@ -368,13 +355,11 @@ class ComposerProvider extends ChangeNotifier {
         }
 
         if (msg.type == 'text' || msg.type == 'contact') {
-          // small: saved on the phone first, works offline
           await MessageSyncService.enqueue(
             chatId: _chatIdWith(uid),
             data: data,
           );
         } else {
-          // photos and documents are big: they need the internet right now
           data['senderId'] = myUid;
           data['timeMs'] = ServerValue.timestamp;
           data['status'] = 0;

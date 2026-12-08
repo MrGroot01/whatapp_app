@@ -513,6 +513,20 @@
                "shareApp": "ऐप शेयर करें",
                "shareAppSub": "दोस्तों को डाउनलोड लिंक भेजें",
                "shareAppMessage": "Velora पर मेरे साथ जुड़ें! ऐप यहाँ से इंस्टॉल करें: {link}",
-               "couldNotShareApp": "ऐप शेयर नहीं हो सका। कृपया फिर से कोशिश करें।"
+               "couldNotShareApp": "ऐप शेयर नहीं हो सका। कृपया फिर से कोशिश करें।",
+
+                   "exportChat": "चैट एक्सपोर्ट करें",
+                   "exportDateRange": "तारीख की सीमा",
+                   "exportAllMessages": "सभी संदेश",
+                   "exportCustomRange": "कस्टम तारीख सीमा",
+                   "exportFrom": "से",
+                   "exportTo": "तक",
+                   "exportMedia": "मीडिया",
+                   "exportWithoutMedia": "मीडिया के बिना",
+                   "exportIncludeMedia": "मीडिया सहित",
+                   "exportButton": "एक्सपोर्ट",
+                   "exportNoMessages": "इस तारीख सीमा में कोई संदेश नहीं है",
+                   "exportCreating": "PDF बनाई जा रही है...",
+                   "exportFailed": "PDF नहीं बना सके"
 
  }

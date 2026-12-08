@@ -3,13 +3,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/app_text.dart';
 
-// Holds the language of the app. When it changes, MaterialApp rebuilds and
-// every screen shows the new language at once (no restart).
 class LocaleProvider extends ChangeNotifier {
   static const String _key = 'app_language';
   static const String _system = 'system';
 
-  // the languages of the app (English first: it is the fallback)
   static const List<Locale> supported = [
     Locale('en'),
     Locale('kn'),
@@ -19,7 +16,6 @@ class LocaleProvider extends ChangeNotifier {
     Locale('ml'),
   ];
 
-  // each language is always shown in its own letters
   static const Map<String, String> nativeNames = {
     'en': 'English',
     'kn': 'ಕನ್ನಡ',
@@ -29,12 +25,11 @@ class LocaleProvider extends ChangeNotifier {
     'ml': 'മലയാളം',
   };
 
-  Locale? _locale; // null = follow the phone's language
+  Locale? _locale;
 
   Locale? get locale => _locale;
   bool get isSystemDefault => _locale == null;
 
-  // read the saved choice (call once, before runApp)
   Future<void> load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
