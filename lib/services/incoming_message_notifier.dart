@@ -8,12 +8,9 @@ import '../core/app_text.dart';
 import 'message_sync_service.dart';
 import 'notification_service.dart';
 
-// Shows a notification on THIS phone when somebody sends me a new message
-// (in a 1-to-1 chat or in a group).
 class IncomingMessageNotifier {
   IncomingMessageNotifier._();
 
-  // the chat that is open on screen right now ('' = none)
   static String activeChatId = '';
   static bool _appInForeground = true;
 
@@ -21,23 +18,20 @@ class IncomingMessageNotifier {
   static StreamSubscription<DatabaseEvent>? _groupIdsSub;
   static AppLifecycleListener? _lifecycle;
   static final Map<String, StreamSubscription<DatabaseEvent>> _chatSubs = {};
-  // group id -> [name listener, message listener]
   static final Map<String, List<StreamSubscription<DatabaseEvent>>>
   _groupSubs = {};
-  static final Map<String, String> _groupNames = {}; // group id -> group name
-  static final Map<String, String> _names = {}; // contact id -> name I saved
+  static final Map<String, String> _groupNames = {};
+  static final Map<String, String> _names = {};
   static final Set<String> _notified = {};
   static int _startMs = 0;
 
   static String? get _uid => FirebaseAuth.instance.currentUser?.uid;
 
-  // started when the home screen opens
   static void start() {
     if (_contactsSub != null) return;
     final me = _uid;
     if (me == null) return;
 
-    // only messages that arrive AFTER this moment make a notification
     _startMs = MessageSyncService.nowMs();
     _appInForeground = true;
 
@@ -47,7 +41,6 @@ class IncomingMessageNotifier {
       },
     );
 
-    // the key of each contact is that person's account id
     _contactsSub = FirebaseDatabase.instance
         .ref('users/$me/contacts')
         .onValue
@@ -67,7 +60,6 @@ class IncomingMessageNotifier {
       onError: (Object e) => debugPrint('Contacts listener error: $e'),
     );
 
-    // the groups I am in
     _groupIdsSub = FirebaseDatabase.instance
         .ref('users/$me/groups')
         .onValue
@@ -86,20 +78,17 @@ class IncomingMessageNotifier {
     );
   }
 
-  // one listener for each contact's chat (also for contacts added later)
   static void _syncChatListeners(String me, Map<String, String> names) {
     _names
       ..clear()
       ..addAll(names);
 
-    // stop listening to contacts that were removed
     for (final uid in _chatSubs.keys.toList()) {
       if (!names.containsKey(uid)) {
         _chatSubs.remove(uid)?.cancel();
       }
     }
 
-    // start listening to new contacts
     for (final uid in names.keys) {
       if (uid == me || _chatSubs.containsKey(uid)) continue;
 
@@ -115,7 +104,6 @@ class IncomingMessageNotifier {
     }
   }
 
-  // one listener for each group (also for groups I join later)
   static void _syncGroupListeners(String me, Set<String> ids) {
     // stop listening to groups I left
     for (final id in _groupSubs.keys.toList()) {
@@ -130,7 +118,6 @@ class IncomingMessageNotifier {
       }
     }
 
-    // start listening to new groups
     final db = FirebaseDatabase.instance;
     for (final id in ids) {
       if (_groupSubs.containsKey(id)) continue;
@@ -162,22 +149,17 @@ class IncomingMessageNotifier {
     final key = event.snapshot.key ?? '';
     if (data is! Map || key.isEmpty) return;
 
-    // every message is looked at only once
     if (!_notified.add('$chatId/$key')) return;
 
-    // my own message
     if ((data['senderId'] ?? '').toString() == me) return;
 
-    // an old message: it was already there before the app started
     final ts = data['timeMs'];
     final timeMs = ts is num ? ts.toInt() : 0;
     if (timeMs < _startMs) return;
 
-    // already read
     final st = data['status'];
     if (st is num && st.toInt() >= 2) return;
 
-    // I am looking at this chat right now
     if (_appInForeground && activeChatId == chatId) return;
 
     final name = _names[contactUid] ?? '';
@@ -191,7 +173,6 @@ class IncomingMessageNotifier {
     );
   }
 
-  // a new message in one of my groups: "Group name" / "Asha: hello"
   static void _onGroupMessage(
       String me,
       String groupId,
@@ -225,7 +206,6 @@ class IncomingMessageNotifier {
     );
   }
 
-  // a short text for any kind of message (in the language in use)
   static String _preview(Map data) {
     final l = AppText.l;
     switch ((data['type'] ?? 'text').toString()) {
@@ -241,7 +221,6 @@ class IncomingMessageNotifier {
     }
   }
 
-  // stopped when the home screen closes (for example on logout)
   static void stop() {
     _contactsSub?.cancel();
     _contactsSub = null;

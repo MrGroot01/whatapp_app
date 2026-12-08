@@ -10,14 +10,10 @@ import '../providers/starred_provider.dart';
 import 'widgets/starred_message_tile.dart';
 
 class StarredMessagesScreen extends StatefulWidget {
-  // null = starred messages of ALL chats (Settings)
-  // a chat id = only that chat (the chat's three-dot menu)
   final String? chatId;
 
-  // shown under the title when the list is for one chat
   final String? chatTitle;
 
-  // what happens when a starred message is tapped
   final void Function(BuildContext context, StarredMessage message) onOpen;
   const StarredMessagesScreen({
     super.key,
@@ -36,13 +32,11 @@ class _StarredMessagesScreenState extends State<StarredMessagesScreen> {
     chatId: widget.chatId,
   );
 
-  // search (pure screen state)
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocus = FocusNode();
   bool _searching = false;
   String _query = '';
 
-  // selection: the ticked rows ('chatId|messageId')
   final Set<String> _selected = {};
 
   bool get _selecting => _selected.isNotEmpty;
@@ -63,7 +57,6 @@ class _StarredMessagesScreenState extends State<StarredMessagesScreen> {
     super.dispose();
   }
 
-  // ---------- SEARCH ----------
   void _startSearch() {
     setState(() => _searching = true);
   }
@@ -77,7 +70,6 @@ class _StarredMessagesScreenState extends State<StarredMessagesScreen> {
     });
   }
 
-  // the rows that match the search text (all rows when it is empty)
   List<StarredMessage> _visible() {
     final q = _query.trim().toLowerCase();
     if (q.isEmpty) return _provider.items;
@@ -89,7 +81,6 @@ class _StarredMessagesScreenState extends State<StarredMessagesScreen> {
     }).toList();
   }
 
-  // ---------- SELECTION + MANUAL DELETE ----------
   void _toggle(StarredMessage s) {
     setState(() {
       final key = _keyOf(s);
@@ -116,14 +107,12 @@ class _StarredMessagesScreenState extends State<StarredMessagesScreen> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-  // the gold star on one row: remove it at once
   Future<void> _unstarOne(StarredMessage s) async {
     final text = context.l10n.messageUnstarred;
     await _provider.unstar(s.chatId, s.messageId);
     _snack(text);
   }
 
-  // the delete icon in selection mode: ask, then remove all ticked rows
   Future<void> _deleteSelected() async {
     final l = context.l10n;
     final p = context.palette;
@@ -180,7 +169,6 @@ class _StarredMessagesScreenState extends State<StarredMessagesScreen> {
     _snack(l.messageUnstarred);
   }
 
-  // ---------- TOP BARS ----------
   AppBar _normalBar() {
     final l = context.l10n;
     final title = widget.chatTitle;
@@ -298,7 +286,6 @@ class _StarredMessagesScreenState extends State<StarredMessagesScreen> {
     );
   }
 
-  // ---------- BODY ----------
   Widget _empty() {
     final l = context.l10n;
     final p = context.palette;
@@ -342,7 +329,6 @@ class _StarredMessagesScreenState extends State<StarredMessagesScreen> {
     final p = context.palette;
 
     return PopScope(
-      // the phone's back button closes selection / search first
       canPop: !_selecting && !_searching,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;

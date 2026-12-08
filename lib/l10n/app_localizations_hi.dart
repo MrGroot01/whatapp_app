@@ -1688,4 +1688,43 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get couldNotShareApp =>
       'ऐप शेयर नहीं हो सका। कृपया फिर से कोशिश करें।';
+
+  @override
+  String get exportChat => 'चैट एक्सपोर्ट करें';
+
+  @override
+  String get exportDateRange => 'तारीख की सीमा';
+
+  @override
+  String get exportAllMessages => 'सभी संदेश';
+
+  @override
+  String get exportCustomRange => 'कस्टम तारीख सीमा';
+
+  @override
+  String get exportFrom => 'से';
+
+  @override
+  String get exportTo => 'तक';
+
+  @override
+  String get exportMedia => 'मीडिया';
+
+  @override
+  String get exportWithoutMedia => 'मीडिया के बिना';
+
+  @override
+  String get exportIncludeMedia => 'मीडिया सहित';
+
+  @override
+  String get exportButton => 'एक्सपोर्ट';
+
+  @override
+  String get exportNoMessages => 'इस तारीख सीमा में कोई संदेश नहीं है';
+
+  @override
+  String get exportCreating => 'PDF बनाई जा रही है...';
+
+  @override
+  String get exportFailed => 'PDF नहीं बना सके';
 }

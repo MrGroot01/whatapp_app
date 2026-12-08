@@ -2,7 +2,7 @@ class FoundProfile {
   final String uid;
   final String name;
   final String email;
-  final String phone; // digits only, empty for accounts made before phones
+  final String phone;
   final String countryCode;
 
   const FoundProfile({

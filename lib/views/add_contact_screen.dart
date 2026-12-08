@@ -30,7 +30,6 @@ class _AddContactView extends StatefulWidget {
 }
 
 class _AddContactViewState extends State<_AddContactView> {
-  // only the form lives here (the text boxes and what we filled in them)
   final formKey = GlobalKey<FormState>();
 
   final nameController = TextEditingController();
@@ -39,10 +38,10 @@ class _AddContactViewState extends State<_AddContactView> {
   final FocusNode emailFocus = FocusNode();
 
   String countryCode = PhoneHelper.defaultCode;
-  String? errorMessage; // the red box under the form
+  String? errorMessage;
 
-  bool _phoneAutoFilled = false; // the phone box was filled by the lookup
-  String _suggestedName = ''; // the name box was filled by the lookup
+  bool _phoneAutoFilled = false;
+  String _suggestedName = '';
 
   @override
   void initState() {
@@ -84,7 +83,6 @@ class _AddContactViewState extends State<_AddContactView> {
         _phoneAutoFilled = true;
       }
 
-      // suggest the registered name only if the user has not typed one
       final typedName = nameController.text.trim();
       if (found.name.isNotEmpty &&
           (typedName.isEmpty || nameController.text == _suggestedName)) {
@@ -94,7 +92,6 @@ class _AddContactViewState extends State<_AddContactView> {
     });
   }
 
-  // the old result is gone: empty only what the lookup had filled
   void _onLookupCleared() {
     if (!mounted) return;
     setState(() {
@@ -111,7 +108,6 @@ class _AddContactViewState extends State<_AddContactView> {
     });
   }
 
-  // ---------- SAVE ----------
   Future<void> _save() async {
     final provider = context.read<AddContactProvider>();
     if (provider.saving) return;
@@ -124,8 +120,6 @@ class _AddContactViewState extends State<_AddContactView> {
 
     setState(() => errorMessage = null);
 
-    // The provider does the lookup and the save. It asks for the form only
-    // after the lookup, because the lookup can fill the phone and the name.
     final error = await provider.save(
       email: email,
       readForm: () {
@@ -177,7 +171,6 @@ class _AddContactViewState extends State<_AddContactView> {
     );
   }
 
-  // one line of text under the email box
   Widget _statusRow(IconData icon, Color color, String text) {
     return Padding(
       padding: const EdgeInsets.only(top: 8, left: 4),
@@ -238,7 +231,6 @@ class _AddContactViewState extends State<_AddContactView> {
     final l = context.l10n;
     final p = context.palette;
 
-    // rebuilds whenever the provider changes (lookup state, saving...)
     final add = context.watch<AddContactProvider>();
     final isSaving = add.saving;
     final blocked = add.blocked;
@@ -301,7 +293,6 @@ class _AddContactViewState extends State<_AddContactView> {
                 ),
                 const SizedBox(height: 22),
 
-                // Contact name (free text: the user can type any name)
                 TextFormField(
                   controller: nameController,
                   textCapitalization: TextCapitalization.words,
@@ -318,7 +309,6 @@ class _AddContactViewState extends State<_AddContactView> {
                 ),
                 const SizedBox(height: 18),
 
-                // Registered email (the lookup starts when typing stops)
                 TextFormField(
                   controller: emailController,
                   focusNode: emailFocus,
@@ -352,7 +342,6 @@ class _AddContactViewState extends State<_AddContactView> {
                 _lookupStatus(add),
                 const SizedBox(height: 18),
 
-                // Country code and phone number
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

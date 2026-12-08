@@ -13,18 +13,15 @@ final RegExp _linkPattern = RegExp(
   caseSensitive: false,
 );
 
-// the first web link inside a text, or null
 String? firstLinkIn(String text) {
   final match = _linkPattern.firstMatch(text);
   if (match == null) return null;
   var link = match.group(0)!;
-  // remove punctuation that is not part of the link
   link = link.replaceAll(RegExp(r'[.,;:!?)\]]+$'), '');
   if (link.toLowerCase().startsWith('www.')) link = 'https://$link';
   return link;
 }
 
-// turns the raw Firebase messages into photos / documents / links (newest first)
 List<MediaEntry> parseMediaEntries(Object? value, String myUid) {
   final list = <MediaEntry>[];
   if (value is! Map) return list;
@@ -83,7 +80,6 @@ List<MediaEntry> parseMediaEntries(Object? value, String myUid) {
   return list;
 }
 
-// live list of everything shared in one chat
 Stream<List<MediaEntry>> mediaStream(String chatId) {
   final myUid = FirebaseAuth.instance.currentUser?.uid ?? '';
   return FirebaseDatabase.instance
@@ -92,7 +88,6 @@ Stream<List<MediaEntry>> mediaStream(String chatId) {
       .map((event) => parseMediaEntries(event.snapshot.value, myUid));
 }
 
-// ---------- DATES ----------
 const List<String> _shortMonths = [
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
@@ -103,14 +98,12 @@ const List<String> _longMonths = [
   'July', 'August', 'September', 'October', 'November', 'December',
 ];
 
-// 20 Nov 2026 in English; the month names of the language in use otherwise
 String formatDate(DateTime t) {
   final code = AppText.languageCode;
   if (code != 'en') {
     try {
       return DateFormat('d MMM y', code).format(t);
     } catch (_) {
-      // fall through to the English style below
     }
   }
   return '${t.day} ${_shortMonths[t.month - 1]} ${t.year}';
@@ -122,7 +115,6 @@ String monthYear(DateTime t) {
     try {
       return DateFormat('MMMM y', code).format(t);
     } catch (_) {
-      // fall through to the English style below
     }
   }
   return '${_longMonths[t.month - 1]} ${t.year}';
@@ -134,7 +126,6 @@ String formatClock(DateTime t) {
     try {
       return DateFormat.jm(code).format(t);
     } catch (_) {
-      // fall through to the English style below
     }
   }
   final hour = t.hour % 12 == 0 ? 12 : t.hour % 12;
@@ -142,8 +133,6 @@ String formatClock(DateTime t) {
   return '$hour:$minute ${t.hour >= 12 ? 'pm' : 'am'}';
 }
 
-// ---------- PHOTOS ----------
-// decoding a photo takes time, so each one is decoded only once
 final Map<String, Uint8List> _decodedImages = {};
 
 Uint8List? decodedImage(MediaEntry e) {

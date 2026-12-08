@@ -2,9 +2,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/foundation.dart';
 
-// After a message is sent, the app leaves a small "job" in pushQueue/.
-// The push server (push-server/index.js) reads the job and sends the
-// notification to the other people in the chat.
 class PushQueue {
   PushQueue._();
 
@@ -26,12 +23,10 @@ class PushQueue {
         'timeMs': ServerValue.timestamp,
       });
     } catch (e) {
-      // the message itself is already sent; only the push is missed
       debugPrint('Could not queue the push notification: $e');
     }
   }
 
-  // a short text for any kind of message
   static String previewOf(Map<dynamic, dynamic> data) {
     switch ((data['type'] ?? 'text').toString()) {
       case 'image':

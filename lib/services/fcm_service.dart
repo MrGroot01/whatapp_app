@@ -31,7 +31,6 @@ class FcmService {
         'FCM permission: ${settings.authorizationStatus}',
       );
 
-      // Register the token whenever a user signs in.
       _authSubscription =
           FirebaseAuth.instance.authStateChanges().listen((user) {
             if (user != null) {
@@ -39,7 +38,6 @@ class FcmService {
             }
           });
 
-      // Update the token if Firebase refreshes it.
       _tokenSubscription =
           _messaging.onTokenRefresh.listen((token) {
             final user = FirebaseAuth.instance.currentUser;
@@ -49,7 +47,6 @@ class FcmService {
             }
           });
 
-      // Also handle a user who is already signed in.
       final user = FirebaseAuth.instance.currentUser;
 
       if (user != null) {
@@ -71,8 +68,6 @@ class FcmService {
         return;
       }
 
-      // Don't save a token under a different account if the user
-      // switches accounts while getToken() is running.
       if (FirebaseAuth.instance.currentUser?.uid != uid) return;
 
       await _saveToken(uid, token);
@@ -87,7 +82,6 @@ class FcmService {
       String uid,
       String token,
       ) async {
-    // Use the token itself as the key, avoiding hash collisions.
     final tokenKey = Uri.encodeComponent(token);
 
     await FirebaseDatabase.instance
@@ -98,8 +92,6 @@ class FcmService {
     });
   }
 
-  // Call this BEFORE signing out. Without it, this phone would keep getting
-  // the notifications of the account that just logged out.
   static Future<void> removeCurrentToken() async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;

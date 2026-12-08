@@ -7,8 +7,6 @@ import '../core/app_icons.dart';
 import '../core/app_localization.dart';
 import '../core/app_theme.dart';
 
-// Opens the "Forgot password?" bottom sheet.
-// initialEmail = the email the user already typed on the login screen.
 Future<void> showForgotPasswordSheet(
     BuildContext context, {
       String initialEmail = '',
@@ -40,9 +38,9 @@ class _ForgotPasswordSheetState extends State<ForgotPasswordSheet> {
   late final TextEditingController emailController;
 
   bool isLoading = false;
-  bool linkSent = false; // false = ask for the email, true = "check inbox"
+  bool linkSent = false;
   String? errorMessage;
-  int cooldown = 0; // seconds left before "Resend" works again
+  int cooldown = 0;
   Timer? _timer;
 
   @override
@@ -102,11 +100,8 @@ class _ForgotPasswordSheetState extends State<ForgotPasswordSheet> {
     });
   }
 
-  // sends the reset link (used by "Send reset link" and "Resend")
   Future<void> sendLink() async {
     if (isLoading) return;
-    // the form is not on screen during "Check your inbox" (Resend), and the
-    // email was already validated then
     if (formKey.currentState?.validate() == false) return;
 
     setState(() {
@@ -176,7 +171,6 @@ class _ForgotPasswordSheetState extends State<ForgotPasswordSheet> {
     );
   }
 
-  // ---------- STEP 1: ask for the email ----------
   Widget _buildAskEmail() {
     final l = context.l10n;
     final p = context.palette;
@@ -310,7 +304,6 @@ class _ForgotPasswordSheetState extends State<ForgotPasswordSheet> {
     );
   }
 
-  // ---------- STEP 2: "check your inbox" ----------
   Widget _buildSent() {
     final l = context.l10n;
     final p = context.palette;
@@ -412,7 +405,6 @@ class _ForgotPasswordSheetState extends State<ForgotPasswordSheet> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      // moves the sheet above the keyboard
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: SafeArea(
         child: SingleChildScrollView(

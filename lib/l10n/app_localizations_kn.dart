@@ -1706,4 +1706,43 @@ class AppLocalizationsKn extends AppLocalizations {
   @override
   String get couldNotShareApp =>
       'ಆ್ಯಪ್ ಹಂಚಿಕೊಳ್ಳಲು ಆಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get exportChat => 'ಚಾಟ್ ಎಕ್ಸ್‌ಪೋರ್ಟ್ ಮಾಡಿ';
+
+  @override
+  String get exportDateRange => 'ದಿನಾಂಕ ಶ್ರೇಣಿ';
+
+  @override
+  String get exportAllMessages => 'ಎಲ್ಲಾ ಸಂದೇಶಗಳು';
+
+  @override
+  String get exportCustomRange => 'ಕಸ್ಟಮ್ ದಿನಾಂಕ ಶ್ರೇಣಿ';
+
+  @override
+  String get exportFrom => 'ಇಂದ';
+
+  @override
+  String get exportTo => 'ವರೆಗೆ';
+
+  @override
+  String get exportMedia => 'ಮೀಡಿಯಾ';
+
+  @override
+  String get exportWithoutMedia => 'ಮೀಡಿಯಾ ಇಲ್ಲದೆ';
+
+  @override
+  String get exportIncludeMedia => 'ಮೀಡಿಯಾ ಸೇರಿಸಿ';
+
+  @override
+  String get exportButton => 'ಎಕ್ಸ್‌ಪೋರ್ಟ್';
+
+  @override
+  String get exportNoMessages => 'ಈ ದಿನಾಂಕ ಶ್ರೇಣಿಯಲ್ಲಿ ಯಾವುದೇ ಸಂದೇಶಗಳಿಲ್ಲ';
+
+  @override
+  String get exportCreating => 'PDF ತಯಾರಿಸಲಾಗುತ್ತಿದೆ...';
+
+  @override
+  String get exportFailed => 'PDF ತಯಾರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ';
 }

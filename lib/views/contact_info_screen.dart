@@ -40,17 +40,14 @@ class ContactInfoScreen extends StatefulWidget {
 }
 
 class _ContactInfoScreenState extends State<ContactInfoScreen> {
-  // created ONCE, so the screen does not re-subscribe on every redraw
   late final Stream<List<MediaEntry>> _mediaStream =
   mediaStream(widget.chatId);
 
-  // the disappearing-messages setting shared by both people in this chat
   late final DatabaseReference _disappearRef = FirebaseDatabase.instance.ref(
     'chats/${widget.chatId}/settings/disappearAfterMs',
   );
   late final Stream<DatabaseEvent> _disappearStream = _disappearRef.onValue;
 
-  // the choices (label in the language in use, time in milliseconds)
   List<(String, int)> _disappearOptions() {
     final l = context.l10n;
     return [
@@ -61,8 +58,6 @@ class _ContactInfoScreenState extends State<ContactInfoScreen> {
     ];
   }
 
-  // Resolve the other participant from the sorted direct-chat ID.
-  // Direct chat IDs are stored as UID1_UID2, with both UIDs sorted.
   late final String _contactUid = _resolveContactUid();
 
   String _resolveContactUid() {
@@ -75,7 +70,6 @@ class _ContactInfoScreenState extends State<ContactInfoScreen> {
     return '';
   }
 
-  // Keep one stable stream for this screen; it updates when the contact changes DP.
   late final Stream<DatabaseEvent>? _contactPhotoStream = _contactUid.isEmpty
       ? null
       : FirebaseDatabase.instance
@@ -284,7 +278,6 @@ class _ContactInfoScreenState extends State<ContactInfoScreen> {
                     _ActionButton(
                       icon: AppIcons.search,
                       label: l.search,
-                      // close this page first, then start the search in the chat
                       onTap: () {
                         Navigator.pop(context);
                         widget.onSearch();
@@ -346,7 +339,6 @@ class _ContactInfoScreenState extends State<ContactInfoScreen> {
     );
   }
 
-  // "Media, links, and docs" with a count and the latest photos
   Widget _mediaSection() {
     final p = context.palette;
 

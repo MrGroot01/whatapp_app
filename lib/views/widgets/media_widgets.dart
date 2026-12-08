@@ -1,4 +1,3 @@
-// A photo from a chat (stored as Base64, or an old web address).
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -8,7 +7,6 @@ import '../../core/app_localization.dart';
 import '../../core/app_theme.dart';
 import '../../models/media_entry.dart';
 
-// A photo from a chat (stored as Base64, or an old web address).
 class MediaImage extends StatelessWidget {
   final MediaEntry entry;
   final BoxFit fit;
@@ -56,10 +54,9 @@ class MediaImage extends StatelessWidget {
   }
 }
 
-// open a link or a document in the browser / another app
 Future<void> openExternal(BuildContext context, String url) async {
   final messenger = ScaffoldMessenger.of(context);
-  final l = context.l10n; // read before any "await"
+  final l = context.l10n;
 
   if (url.isEmpty) {
     messenger.showSnackBar(SnackBar(content: Text(l.nothingToOpen)));

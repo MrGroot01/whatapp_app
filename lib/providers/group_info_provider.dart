@@ -8,7 +8,6 @@ import '../models/media_entry.dart';
 import '../services/chat_media.dart';
 import '../services/group_service.dart';
 
-// ---------- disappearing messages: the choices ----------
 class DisappearOption {
   final String label;
   final int ms; // 0 = off
@@ -16,7 +15,6 @@ class DisappearOption {
   const DisappearOption(this.label, this.ms);
 }
 
-// the choices, in the language in use
 List<DisappearOption> get disappearOptions {
   final l = AppText.l;
   return [
@@ -59,7 +57,6 @@ class GroupInfoProvider extends ChangeNotifier {
   bool _leaving = false;
   bool _disposed = false;
 
-  // ---------- WHAT THE SCREEN READS ----------
   String get me => FirebaseAuth.instance.currentUser?.uid ?? '';
 
   GroupItem? get group => _group;
@@ -74,7 +71,6 @@ class GroupInfoProvider extends ChangeNotifier {
       ? AppText.l.you
       : (_infos[uid]?.name ?? AppText.l.member);
 
-  // me first, then the others A-Z
   List<String> get orderedMembers {
     final g = _group;
     if (g == null) return const [];
@@ -86,14 +82,13 @@ class GroupInfoProvider extends ChangeNotifier {
     return [if (g.members.contains(me)) me, ...others];
   }
 
-  // ---------- START ----------
   void _start() {
     // the group itself (name, members, admins)
     _groupSub = _db.ref('groups/$groupId').onValue.listen(
           (event) {
         final v = event.snapshot.value;
         if (v is! Map) {
-          _closeIfNeeded(); // the group was deleted
+          _closeIfNeeded();
           return;
         }
 
@@ -104,11 +99,10 @@ class GroupInfoProvider extends ChangeNotifier {
       },
       onError: (Object e) {
         debugPrint('Group info listener error: $e');
-        _closeIfNeeded(); // for example: I was removed from the group
+        _closeIfNeeded();
       },
     );
 
-    // the disappearing-messages setting (shared by everybody in the group)
     _disappearSub = _db
         .ref('chats/$groupId/settings/disappearAfterMs')
         .onValue
@@ -121,7 +115,6 @@ class GroupInfoProvider extends ChangeNotifier {
       onError: (Object e) => debugPrint('Disappear setting error: $e'),
     );
 
-    // how many photos, documents and links were shared
     _mediaSub = mediaStream(groupId).listen(
           (list) {
         _mediaCount = list.length;
@@ -131,13 +124,11 @@ class GroupInfoProvider extends ChangeNotifier {
     );
   }
 
-  // the group was deleted, or I was removed from it
   void _closeIfNeeded() {
     if (_leaving || _disposed) return;
     onGroupGone?.call();
   }
 
-  // find the names of the members (saved contact name, or "~ their name")
   Future<void> _resolve(Iterable<String> ids) async {
     final todo = ids
         .where(
@@ -156,7 +147,6 @@ class GroupInfoProvider extends ChangeNotifier {
     _safeNotify();
   }
 
-  // ---------- ADMIN ACTIONS ----------
   Future<String?> rename(String newName) {
     return _run(
           () => GroupService.renameGroup(groupId, newName),
@@ -178,12 +168,11 @@ class GroupInfoProvider extends ChangeNotifier {
     );
   }
 
-  // I leave the group. On success it calls onExited.
   Future<String?> exitGroup() async {
     final g = _group;
     if (g == null) return null;
 
-    _leaving = true; // so the "I was removed" listener does not close twice
+    _leaving = true;
     _busy = true;
     _safeNotify();
 
@@ -201,7 +190,6 @@ class GroupInfoProvider extends ChangeNotifier {
     }
   }
 
-  // ---------- DISAPPEARING MESSAGES ----------
   Future<String?> setDisappear(int ms) async {
     try {
       final ref = _db.ref('chats/$groupId/settings/disappearAfterMs');
@@ -217,7 +205,6 @@ class GroupInfoProvider extends ChangeNotifier {
     }
   }
 
-  // ---------- HELPERS ----------
   Future<String?> _run(
       Future<void> Function() action,
       String failMessage,
@@ -239,7 +226,6 @@ class GroupInfoProvider extends ChangeNotifier {
     }
   }
 
-  // the offline message is shown as it is; anything else gets a short text
   String _errorText(Object e, String failMessage) {
     final text = e.toString().replaceFirst('Exception: ', '');
     return text == AppText.l.youAreOfflineTryAgain ? text : failMessage;

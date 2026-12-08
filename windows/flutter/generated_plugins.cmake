@@ -10,6 +10,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   firebase_database
   firebase_storage
   flutter_webrtc
+  share_plus
   speech_to_text_windows
   url_launcher_windows
 )

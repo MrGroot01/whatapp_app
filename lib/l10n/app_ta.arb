@@ -510,5 +510,18 @@
                 "shareApp": "ஆப்பைப் பகிருங்கள்",
                 "shareAppSub": "நண்பர்களுக்கு பதிவிறக்க இணைப்பை அனுப்புங்கள்",
                 "shareAppMessage": "Velora-வில் என்னுடன் சேருங்கள்! ஆப்பை இங்கே நிறுவுங்கள்: {link}",
-                "couldNotShareApp": "ஆப்பைப் பகிர முடியவில்லை. மீண்டும் முயற்சிக்கவும்."
+                "couldNotShareApp": "ஆப்பைப் பகிர முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
+                    "exportChat": "அரட்டையை ஏற்றுமதி செய்",
+                    "exportDateRange": "தேதி வரம்பு",
+                    "exportAllMessages": "அனைத்து செய்திகள்",
+                    "exportCustomRange": "தனிப்பயன் தேதி வரம்பு",
+                    "exportFrom": "இருந்து",
+                    "exportTo": "வரை",
+                    "exportMedia": "மீடியா",
+                    "exportWithoutMedia": "மீடியா இல்லாமல்",
+                    "exportIncludeMedia": "மீடியாவுடன்",
+                    "exportButton": "ஏற்றுமதி",
+                    "exportNoMessages": "இந்த தேதி வரம்பில் செய்திகள் இல்லை",
+                    "exportCreating": "PDF உருவாக்கப்படுகிறது...",
+                    "exportFailed": "PDF உருவாக்க முடியவில்லை"
 }

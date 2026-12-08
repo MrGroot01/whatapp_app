@@ -10,11 +10,6 @@ import '../core/app_theme.dart';
 import '../services/status_service.dart';
 import 'widgets/status_widgets.dart';
 
-// Full-screen status viewer (like WhatsApp):
-//  - progress bars at the top, one per status
-//  - tap the right side = next, tap the left side = previous
-//  - press and hold = pause
-//  - my own statuses show "seen by" and can be deleted
 class StatusViewerScreen extends StatefulWidget {
   final String ownerUid;
   final String ownerName;
@@ -64,7 +59,6 @@ class _StatusViewerScreenState extends State<StatusViewerScreen>
         if (status == AnimationStatus.completed) _next();
       });
 
-    // my own statuses: keep the "seen by" numbers live
     if (widget.isMine) {
       _sub = StatusService.watch(widget.ownerUid).listen(_onMineChanged);
     }
@@ -95,7 +89,6 @@ class _StatusViewerScreenState extends State<StatusViewerScreen>
       if (newIndex >= 0) _index = newIndex;
     });
 
-    // the status I was looking at was deleted: show the next one
     if (newIndex < 0) _show(_index.clamp(0, active.length - 1).toInt());
   }
 
@@ -112,7 +105,6 @@ class _StatusViewerScreenState extends State<StatusViewerScreen>
       _loadingImage = item.isImage;
     });
 
-    // tell the owner that I have seen it
     if (!widget.isMine && !item.seenBy(StatusService.myUid)) {
       unawaited(StatusService.markSeen(item.ownerUid, item.id));
     }
@@ -325,7 +317,6 @@ class _StatusViewerScreenState extends State<StatusViewerScreen>
         children: [
           _buildContent(item),
 
-          // tap left = previous, tap right = next, hold = pause
           Positioned.fill(
             child: GestureDetector(
               behavior: HitTestBehavior.translucent,
@@ -348,7 +339,6 @@ class _StatusViewerScreenState extends State<StatusViewerScreen>
             ),
           ),
 
-          // top: progress bars + name
           Positioned(
             top: 0,
             left: 0,
@@ -419,7 +409,6 @@ class _StatusViewerScreenState extends State<StatusViewerScreen>
             ),
           ),
 
-          // photo caption
           if (item.isImage && item.caption.isNotEmpty)
             Positioned(
               left: 0,

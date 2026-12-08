@@ -1,12 +1,11 @@
 class AppStrings {
-  AppStrings._(); // nobody makes an object of this class
+  AppStrings._();
 
   static const String appName = 'Velora';
   static const String tagline = 'Messaging, beautifully simple.';
 
   static const String homeTitle = appName;
 
-  // ---------- COMMON ----------
   static const String cancel = 'Cancel';
   static const String delete = 'Delete';
   static const String save = 'Save';
@@ -19,7 +18,6 @@ class AppStrings {
   static const String code = 'Code';
   static const String backToLogin = 'Back to login';
 
-  // ---------- ERRORS (shared) ----------
   static const String invalidEmailAddress =
       'Please enter a valid email address.';
   static const String tooManyAttempts =
@@ -29,7 +27,6 @@ class AppStrings {
   static const String somethingWentWrong =
       'Something went wrong. Please try again.';
 
-  // ---------- VALIDATION ----------
   static const String enterEmail = 'Please enter your email';
   static const String invalidEmail =
       'Enter a valid email (example: name@gmail.com)';
@@ -47,7 +44,6 @@ class AppStrings {
   static const String addNumber = 'Add 1 number (0-9)';
   static const String addSpecial = 'Add 1 special character (! @ # \$ % & *)';
 
-  // ---------- WELCOME ----------
   static const String premiumMessaging = 'PREMIUM MESSAGING';
   static const String welcomeBody =
       'Private chats, fast delivery and groups for the people who matter.';
@@ -60,7 +56,6 @@ class AppStrings {
   static const String accountCreated =
       'Account created. Check your email for the verification link, then log in.';
 
-  // ---------- LOGIN ----------
   static const String welcomeBack = 'Welcome back';
   static const String loginSubtitle = 'Log in with your email and password.';
   static const String login = 'Login';
@@ -80,7 +75,6 @@ class AppStrings {
       'Please verify your email first. Open the link we sent to your '
       'inbox (check Spam too), then log in again.';
 
-  // ---------- SIGN UP ----------
   static const String createAccount = 'Create account';
   static const String signupSubtitle = 'Sign up with your email to get started.';
   static const String register = 'Register';
@@ -92,7 +86,6 @@ class AppStrings {
   static const String ruleNumber = '1 number (0-9)';
   static const String ruleSpecial = '1 special character (! @ # \$ %)';
 
-  // ---------- SIGN UP ERRORS ----------
   static const String emailAlreadyRegistered =
       'This email is already registered. Please log in.';
   static const String weakPassword =
@@ -124,7 +117,6 @@ class AppStrings {
   static String phoneSaveFailedCode(String code) =>
       'Could not save the phone number ($code). Please try again.';
 
-  // ---------- OTP ----------
   static const String verifyYourEmail = 'Verify your email';
   static const String verify = 'Verify';
   static const String resendCode = 'Resend code';
@@ -142,7 +134,6 @@ class AppStrings {
       'Your $appName verification code is $code. '
           'Do not share it with anyone.';
 
-  // ---------- FORGOT PASSWORD ----------
   static const String forgotSubtitle =
       'Enter your registered email and we will send you a link to '
       'choose a new password.';
@@ -162,7 +153,6 @@ class AppStrings {
           'Open it, choose a new password, then log in with it.\n\n'
           'Cannot see it? Check your Spam folder too.';
 
-  // ---------- HOME ----------
   static const String updates = 'Updates';
   static const String chats = 'Chats';
   static const String search = 'Search';
@@ -180,7 +170,6 @@ class AppStrings {
   static const String yesterday = 'Yesterday';
   static const String contactSaved = 'Contact saved successfully.';
 
-  // last message line in the chat list
   static const String videoCallNoAnswer = 'Video call · no answer';
   static const String missedVideoCall = 'Missed video call';
 
@@ -188,7 +177,6 @@ class AppStrings {
 
   static String membersCount(int count) => '$count members';
 
-  // delete chats (long-press)
   static const String deleteChatTitle = 'Delete chat?';
   static const String deleteChatBody =
       'The chat is removed from your list only. '
@@ -202,7 +190,6 @@ class AppStrings {
 
   static String chatsDeleted(int count) => '$count chats deleted';
 
-  // ---------- SETTINGS ----------
   static const String searchSettings = 'Search settings';
   static const String noSettingsFound = 'No settings found';
   static const String addNewContact = 'Add new contact';
@@ -232,8 +219,6 @@ class AppStrings {
   static const String profilePhotoUpdated =
       'Profile picture updated. Your contacts can now see it.';
 
-  // ---------- CHAT ----------
-  // names and labels
   static const String you = 'You';
   static const String member = 'Member';
   static const String today = 'Today';
@@ -246,7 +231,6 @@ class AppStrings {
     'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
   ];
 
-  // disappearing messages
   static const String disappearOff = 'Off';
   static const String disappear5Min = '5 minutes';
   static const String disappear1Day = '1 day';
@@ -255,7 +239,6 @@ class AppStrings {
   static String disappearingNotice(String label) =>
       '⏱ Disappearing messages: $label';
 
-  // send later (schedule)
   static const String scheduleTitle = 'Schedule sending';
   static const String scheduleTypeFirst =
       'Type a message or select an image first';
@@ -274,7 +257,6 @@ class AppStrings {
   static String scheduledFor(String label) =>
       'Message scheduled for $label';
 
-  // calls
   static const String callsNotInGroups =
       'Calls are not available in groups yet';
   static const String couldNotIdentifyContact =
@@ -284,14 +266,12 @@ class AppStrings {
   static String noPhoneSaved(String name) =>
       'No phone number saved for $name';
 
-  // camera, gallery, documents
   static const String couldNotOpenCamera =
       'Could not open the camera. Check camera permission.';
   static const String couldNotOpenGallery = 'Could not open the gallery';
   static const String couldNotPickDocument = 'Could not pick the document';
   static const String couldNotOpenFile = 'Could not open the file';
 
-  // attach menu
   static const String attachDocument = 'Document';
   static const String attachCamera = 'Camera';
   static const String attachGallery = 'Gallery';
@@ -301,7 +281,6 @@ class AppStrings {
   static const String locationComingSoon =
       'Location sharing is coming soon';
 
-  // contact pickers (share contact, forward)
   static const String shareContactTitle = 'Share contact';
   static const String forwardToTitle = 'Forward to...';
   static const String noSavedContacts = 'No saved contacts yet';
@@ -311,7 +290,6 @@ class AppStrings {
 
   static String sendToCount(int count) => 'Send to $count';
 
-  // shared contact card
   static const String cardMessage = 'Message';
   static const String saveContact = 'Save contact';
   static const String alreadyInContacts = 'Already in your contacts';
@@ -320,14 +298,12 @@ class AppStrings {
   static const String couldNotSaveContact =
       'Could not save the contact. Check the database rules.';
 
-  // forward
   static const String waitUntilSent = 'Wait until the message is sent';
   static const String messageForwarded = 'Message forwarded';
 
   static String forwardedToCount(int done, int total) =>
       'Forwarded to $done of $total contacts';
 
-  // voice typing
   static const String voiceLanguageTitle = 'Voice typing language';
   static const String voiceLanguageHelp =
       'The mic listens to one language at a time. '
@@ -339,7 +315,6 @@ class AppStrings {
 
   static String listeningIn(String name) => 'Listening in $name...';
 
-  // message options (long-press on a message)
   static const String reply = 'Reply';
   static const String forward = 'Forward';
   static const String tryAgain = 'Try again';
@@ -347,7 +322,6 @@ class AppStrings {
   static const String copied = 'Copied';
   static const String messageDeleted = 'Message deleted';
 
-  // clear chat
   static const String clearChatTitle = 'Clear chat?';
   static const String clear = 'Clear';
 
@@ -357,30 +331,25 @@ class AppStrings {
   static String clearChatBody(String name) =>
       'All messages with $name will be deleted.';
 
-  // message list
   static const String couldNotLoadMessages =
       'Unable to load messages. Check your Firebase Realtime Database rules.';
   static const String noMessagesYet = 'No messages yet\nSay hi 👋';
 
-  // input bar
   static const String messageHint = 'Message';
   static const String photoAttached = 'Photo attached';
   static const String removePhoto = 'Remove photo';
 
-  // top bar and menu
   static const String groupInfo = 'Group info';
   static const String viewProfile = 'View Profile';
   static const String mediaLinksDocs = 'Media, links, and docs';
   static const String clearChat = 'Clear chat';
 
-  // search inside a chat
   static const String searchHint = 'Search...';
   static const String noResults = 'No results';
 
   static String matchOf(int current, int total) => '$current of $total';
 
 
-  // ---------- PROFILE ----------
   static const String profileTitle = 'Profile';
   static const String nameLabel = 'Name';
   static const String phoneLabel = 'Phone';
@@ -391,14 +360,12 @@ class AppStrings {
       'People who saved you keep the name they chose for you.';
 
 
-  // ---------- ADD CONTACT ----------
   static const String addContactTitle = 'Add contact';
   static const String addContactSubtitle =
       'Enter registered email and automatically filling remaining part.';
   static const String contactNameLabel = 'User name';
   static const String registeredEmailLabel = 'Registered email address';
 
-  // lookup status under the email box
   static const String userFound = 'Registered user found';
   static const String userFoundNoPhone =
       'Registered user found. They have not added a phone number, '
@@ -415,7 +382,6 @@ class AppStrings {
   static String lookupFailedCode(String code) =>
       'Could not look up this email ($code).';
 
-  // validation
   static const String enterContactName = 'Enter the user name';
   static const String nameTooShort = 'Name must be at least 4 characters';
   static const String nameTooLong = 'Name must be 40 characters or less';
@@ -423,7 +389,6 @@ class AppStrings {
       'Enter the registered email address';
   static const String enterValidEmail = 'Enter a valid email address';
 
-  // saving
   static const String loginAgainToSave =
       'Please log in again before saving contacts.';
   static const String userAlreadyInContacts =
@@ -436,7 +401,6 @@ class AppStrings {
       'Firebase error ($code): $message';
 
 
-  // ---------- MY TASKS ----------
   static const String newTask = 'New task';
   static const String edit = 'Edit';
   static const String deleteTaskTitle = 'Delete task?';
@@ -446,7 +410,6 @@ class AppStrings {
   static const String taskCompleted = 'Completed';
   static const String noReminder = 'No reminder';
 
-  // empty and error states
   static const String pleaseLogInTasks = 'Please log in to see your tasks.';
   static const String couldNotLoadTasks =
       'Unable to load tasks. Check your internet and the database rules.';
@@ -458,7 +421,6 @@ class AppStrings {
       'No tasks yet.\nLong-press a chat message and tap Create Task.';
   static const String emptyList = 'No tasks in this list.';
 
-  // filter chips
   static String filterAll(int count) => 'All ($count)';
 
   static String filterUpcoming(int count) => 'Upcoming ($count)';
@@ -469,7 +431,6 @@ class AppStrings {
 
   static String filterAssignedByMe(int count) => 'Assigned by me ($count)';
 
-  // task card lines
   static String doneBy(String name) => 'Done by $name';
 
   static String waitingFor(String name) => 'Waiting for $name';
@@ -485,15 +446,11 @@ class AppStrings {
   static String deleteTaskAssignedBody(String name) =>
       'This task will be removed for you and for $name.';
 
-  // provider errors
   static const String couldNotUpdateTask =
       'Could not update the task. Check your internet connection.';
   static const String couldNotDeleteTask =
       'Could not delete the task. Check your internet connection.';
 
-
-
-  // ---------- GROUP INFO ----------
   static const String groupNameTitle = 'Group name';
   static const String changeGroupName = 'Change group name';
   static const String addMembers = 'Add members';
@@ -516,7 +473,6 @@ class AppStrings {
   static String groupMembersLine(int count) => 'Group · $count members';
 
 
-  // ---------- GROUP MEMBER PICKER ----------
   static const String addGroupMembers = 'Add group members';
   static const String noContactsToAdd =
       'No contacts to add. Save a contact first.';
@@ -525,7 +481,6 @@ class AppStrings {
       '$selected of $total selected';
 
 
-  // ---------- NEW GROUP ----------
   static const String addAName = 'Add a name';
   static const String groupNameHint = 'Group name (required)';
   static const String groupNameRequired = 'Please type a group name';
@@ -533,7 +488,6 @@ class AppStrings {
   static String membersTitle(int count) => 'Members: $count';
 
 
-  // ---------- UPDATES (STATUS) ----------
   static const String statusText = 'Text';
   static const String addStatusTitle = 'Add status';
   static const String myStatus = 'My status';
@@ -561,7 +515,6 @@ class AppStrings {
   static const String changeColour = 'Change colour';
 
 
-  // ---------- STATUS VIEWER ----------
   static const String deleteStatus = 'Delete status';
   static const String noViewsYet = 'No views yet';
   static const String couldNotLoadPhoto = 'Could not load this photo';
@@ -569,7 +522,6 @@ class AppStrings {
   static String viewedBy(int count) => 'Viewed by $count';
 
 
-  // ---------- CONTACT INFO ----------
   static const String contactInfoTitle = 'Contact info';
   static const String phoneUnavailable = 'Phone number unavailable';
   static const String actionAudio = 'Audio';
@@ -582,7 +534,6 @@ class AppStrings {
   static const String disappearingChatHelp =
       'New messages in this chat will disappear after the time you choose.';
 
-  // messages shown at the bottom of the screen
   static const String couldNotChangeSetting =
       'Could not change the setting. Check your internet.';
   static const String notificationSettingsMsg = 'Notification settings';
@@ -592,9 +543,6 @@ class AppStrings {
   static const String blockingNotImplemented =
       'Contact blocking is not implemented yet.';
 
-
-
-  // ---------- CALL ----------
   static const String calling = 'Calling...';
   static const String videoCalling = 'Video calling...';
   static const String callSpeaker = 'Speaker';
@@ -611,12 +559,9 @@ class AppStrings {
       'Camera permission denied. Allow it in the app settings.';
   static const String callCouldNotOpenCamera = 'Could not open the camera';
 
-  // ---------- MEDIA ----------
   static const String nothingToOpen = 'Nothing to open here';
   static const String couldNotOpenThis = 'Could not open this';
 
-
-  // ---------- CHAT MEDIA ----------
   static const String tabMedia = 'Media';
   static const String tabDocs = 'Docs';
   static const String tabLinks = 'Links';

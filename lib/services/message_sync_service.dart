@@ -8,22 +8,16 @@ import 'package:flutter/foundation.dart';
 
 import 'database_helper.dart';
 
-// online     = the phone can reach Firebase
-// connecting = the phone has a network but Firebase does not answer yet
-// offline    = no network at all
 enum ConnState { online, connecting, offline }
 
-// Keeps messages safe in SQLite until the internet works, then sends them.
 class MessageSyncService {
   MessageSyncService._();
 
-  // ---------- what the screens watch ----------
   static final ValueNotifier<ConnState> connection =
   ValueNotifier<ConnState>(ConnState.online);
   static final ValueNotifier<int> pendingCount = ValueNotifier<int>(0);
   static final ValueNotifier<bool> backOnline = ValueNotifier<bool>(false);
 
-  // goes up by one every time the outbox changes
   static final ValueNotifier<int> version = ValueNotifier<int>(0);
 
   static const Duration _timeout = Duration(seconds: 10);
@@ -47,19 +41,16 @@ class MessageSyncService {
 
   static String? get _uid => FirebaseAuth.instance.currentUser?.uid;
 
-  // the time of the Firebase server (the phone clock, corrected)
   static int nowMs() =>
       DateTime.now().millisecondsSinceEpoch + _serverOffsetMs;
 
-  // ---------- START / STOP ----------
   static Future<void> start() async {
     if (_started) return;
     _started = true;
     _wentDown = false;
 
-    // 1) the phone's own network state
     final first = await Connectivity().checkConnectivity();
-    if (!_started) return; // stopped while we were waiting
+    if (!_started) return;
     _hasNetwork = _networkOn(first);
     connection.value = ConnState.online;
     backOnline.value = false;
@@ -71,7 +62,6 @@ class MessageSyncService {
       _recompute();
     });
 
-    // 2) the real test: can we talk to Firebase?
     final db = FirebaseDatabase.instance;
     _connectedSub = db.ref('.info/connected').onValue.listen((event) {
       _fbConnected = event.snapshot.value == true;
@@ -80,7 +70,6 @@ class MessageSyncService {
       if (_fbConnected) {
         _fbDownConfirmed = false;
       } else {
-        // "not connected" for 2 seconds in a row = really not connected
         _downTimer = Timer(const Duration(seconds: 2), () {
           _fbDownConfirmed = true;
           _recompute();
@@ -89,13 +78,11 @@ class MessageSyncService {
       _recompute();
     });
 
-    // 3) the Firebase server clock, so offline messages keep the right order
     _offsetSub = db.ref('.info/serverTimeOffset').onValue.listen((event) {
       final v = event.snapshot.value;
       if (v is num) _serverOffsetMs = v.toInt();
     });
 
-    // 4) every 3 seconds: retry what is still waiting
     _tick = Timer.periodic(const Duration(seconds: 3), (_) => _onTick());
 
     await _refreshCounts();
@@ -122,7 +109,6 @@ class MessageSyncService {
   static bool _networkOn(List<ConnectivityResult> results) =>
       results.any((r) => r != ConnectivityResult.none);
 
-  // ---------- CONNECTION STATE ----------
   static void _recompute() {
     final ConnState next;
     if (!_hasNetwork) {
@@ -132,7 +118,6 @@ class MessageSyncService {
     } else if (_fbDownConfirmed) {
       next = ConnState.connecting;
     } else {
-      // Firebase is still connecting (a second or two): stay calm
       next = ConnState.online;
     }
 
@@ -149,7 +134,6 @@ class MessageSyncService {
               () => backOnline.value = false,
         );
       }
-      // send at once
       unawaited(flush());
     } else {
       _wentDown = true;
@@ -158,7 +142,6 @@ class MessageSyncService {
     }
   }
 
-  // the network is back: if Firebase is still silent after 1 second, push it
   static void _networkCameBack() {
     Timer(const Duration(seconds: 1), () {
       if (_started && _hasNetwork && !_fbConnected) {
@@ -188,17 +171,11 @@ class MessageSyncService {
       unawaited(_kickFirebase());
     }
 
-    // also catches scheduled messages whose time has just come
     if (connection.value == ConnState.online) {
       unawaited(flush());
     }
   }
 
-  // ---------- SAVE A MESSAGE (works without internet) ----------
-  // `data` holds the message fields (text, type, reply fields...).
-  // sender, time and status are added here.
-  // `sendAt` = null: send as soon as there is internet.
-  // `sendAt` = a time: keep it on the phone and send when that time comes.
   static Future<void> enqueue({
     required String chatId,
     required Map<String, dynamic> data,
@@ -207,7 +184,6 @@ class MessageSyncService {
     final uid = _uid;
     if (uid == null) throw StateError('Not logged in');
 
-    // push() makes the key on the phone: no internet needed
     final id =
     FirebaseDatabase.instance.ref('chats/$chatId/messages').push().key!;
     final timeMs = nowMs();
@@ -241,13 +217,12 @@ class MessageSyncService {
     _bump();
   }
 
-  // ---------- SEND WHAT IS WAITING ----------
   static Future<void> flush() async {
     final uid = _uid;
     if (uid == null) return;
 
     if (_flushing) {
-      _flushAgain = true; // a new message arrived while we were sending
+      _flushAgain = true;
       return;
     }
 
@@ -257,9 +232,8 @@ class MessageSyncService {
         final rows = await DatabaseHelper.outboxPending(uid);
         if (rows.isEmpty) break;
 
-        // oldest first, one by one
         final handled = await _sendRow(rows.first);
-        if (!handled) break; // try again on the next 3-second tick
+        if (!handled) break;
       }
     } finally {
       _flushing = false;
@@ -271,9 +245,6 @@ class MessageSyncService {
     }
   }
 
-  // true  = this message is finished (sent, or refused for good)
-  // false = could not send now, try again later
-  // true = message is finished; false = retry later
   static Future<bool> _sendRow(Map<String, Object?> row) async {
     final id = row['id'] as String;
     final chatId = row['chat_id'] as String;
@@ -298,13 +269,11 @@ class MessageSyncService {
     final payload = parsed;
     payload['status'] = 0;
 
-    // For a scheduled message, use the actual sending time.
     final sendAt = (row['send_at'] as int?) ?? 0;
     if (sendAt > 0) {
       payload['timeMs'] = nowMs();
     }
 
-    // Disappearing messages: the timer starts when the message is really sent.
     final after = payload.remove('expireAfterMs');
     if (after is num && after > 0) {
       payload['expireAtMs'] =
@@ -315,7 +284,6 @@ class MessageSyncService {
     FirebaseDatabase.instance.ref('chats/$chatId/messages/$id');
 
     try {
-      // Avoid duplicate messages after a retry.
       if (attempts > 0) {
         final existing = await ref.get().timeout(_timeout);
 
@@ -328,13 +296,11 @@ class MessageSyncService {
 
       await DatabaseHelper.outboxMarkAttempt(id);
 
-      // Save the message to Firebase.
       await ref.set(payload).timeout(_timeout);
 
       await DatabaseHelper.outboxDelete(id);
       _bump();
 
-      // Ask the push server to notify the OTHER people in this chat.
       unawaited(
         PushQueue.add(chatId: chatId, messageId: id, data: payload),
       );
@@ -356,8 +322,6 @@ class MessageSyncService {
     }
   }
 
-
-  // ---------- COUNTS ----------
   static void _bump() {
     version.value++;
     unawaited(_refreshCounts());

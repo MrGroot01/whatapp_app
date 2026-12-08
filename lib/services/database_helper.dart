@@ -9,7 +9,6 @@ import 'package:sqflite/sqflite.dart';
 class DatabaseHelper {
   static Database? _db;
 
-  // Open the local database and create or upgrade its tables.
   static Future<Database> getDatabase() async {
     if (_db != null) return _db!;
 
@@ -28,7 +27,6 @@ class DatabaseHelper {
       },
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 3) {
-          // Old test users have no password, so remove them.
           await db.delete('users');
           await db.execute(
             'ALTER TABLE users ADD COLUMN nickname TEXT',
@@ -60,7 +58,6 @@ class DatabaseHelper {
           await _createContactsTable(db);
         }
         if (oldVersion < 8) {
-          // new column: when a scheduled message may be sent (0 = send now)
           try {
             await db.execute(
               'ALTER TABLE outbox ADD COLUMN send_at INTEGER NOT NULL DEFAULT 0',
@@ -73,7 +70,6 @@ class DatabaseHelper {
           await _createStarredTable(db);
         }
         if (oldVersion < 10) {
-          // when the original message of a star was found deleted
           try {
             await db.execute(
               'ALTER TABLE starred_messages ADD COLUMN '
@@ -113,7 +109,6 @@ class DatabaseHelper {
     ''');
   }
 
-  // ---------- TABLE CREATION ----------
   static Future<void> _createContactsTable(Database db) async {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS contacts (
@@ -245,12 +240,6 @@ class DatabaseHelper {
     );
   }
 
-  // ---------- OFFLINE OUTBOX ----------
-
-  // Stores messages waiting for Firebase synchronization.
-  // state: 0 = pending, 1 = failed and awaiting an explicit retry.
-  // send_at: 0 = send as soon as there is internet,
-  //          otherwise the time (ms) when a scheduled message may be sent.
 
   static Future<void> outboxInsert({
     required String id,
@@ -278,7 +267,6 @@ class DatabaseHelper {
     );
   }
 
-  // messages that are ready to send (their time has come)
   static Future<List<Map<String, Object?>>> outboxPending(
       String owner,
       ) async {
@@ -321,7 +309,6 @@ class DatabaseHelper {
     return Sqflite.firstIntValue(result) ?? 0;
   }
 
-  // scheduled messages whose time has not come yet
   static Future<List<Map<String, Object?>>> outboxScheduled(
       String owner,
       ) async {
@@ -377,7 +364,6 @@ class DatabaseHelper {
     );
   }
 
-  // ---------- PASSWORD HELPERS ----------
 
   static String _makeSalt() {
     final random = Random.secure();
@@ -392,7 +378,6 @@ class DatabaseHelper {
     return sha256.convert(utf8.encode('$salt$password')).toString();
   }
 
-  // ---------- USERS: OLD LOCAL LOGIN ----------
 
   static Future<bool> emailExists(String email) async {
     final db = await getDatabase();
@@ -497,7 +482,6 @@ class DatabaseHelper {
     return rows.map((r) => r['email'] as String).toList();
   }
 
-  // ---------- PROFILE PICTURE: BY EMAIL ----------
 
   static Future<void> saveProfileImage(
       String email,
@@ -528,7 +512,6 @@ class DatabaseHelper {
     return rows.first['profile_image'] as String?;
   }
 
-  // ---------- PROFILE PICTURE: BY FIREBASE UID ----------
 
   static Future<void> saveProfileImageForUid(
       String uid,
@@ -557,9 +540,6 @@ class DatabaseHelper {
     return rows.first['path'] as String?;
   }
 
-  // ---------- CHAT ----------
-
-  // contact is a unique key: account ID + contact ID.
   static Future<List<Map<String, Object?>>> getMessages(
       String contact,
       ) async {
@@ -591,7 +571,6 @@ class DatabaseHelper {
     });
   }
 
-  // Existing message status: 0 = sent, 1 = delivered, 2 = read.
   static Future<void> updateStatus(int id, int status) async {
     final db = await getDatabase();
 
@@ -622,8 +601,6 @@ class DatabaseHelper {
       whereArgs: [contact],
     );
   }
-
-  // ---------- DEMO MESSAGE SEEDING ----------
 
   static Future<bool> isSeeded(String contact) async {
     final db = await getDatabase();

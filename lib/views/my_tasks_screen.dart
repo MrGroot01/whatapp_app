@@ -8,8 +8,6 @@ import '../providers/tasks_provider.dart';
 import '../services/task_service.dart';
 import 'create_task_screen.dart';
 
-// The provider is created here, inside the screen, so it stops when the
-// screen closes and never shows an old account's tasks after a new login.
 class MyTasksScreen extends StatelessWidget {
   const MyTasksScreen({super.key});
 
@@ -42,7 +40,6 @@ class _MyTasksViewState extends State<_MyTasksView> {
       );
   }
 
-  // the list updates by itself when a task is saved (live from Firebase)
   Future<void> _newTask() async {
     await Navigator.push<bool>(
       context,
@@ -113,7 +110,6 @@ class _MyTasksViewState extends State<_MyTasksView> {
     _snack(error ?? l.taskDeleted);
   }
 
-  // ---------- UI PIECES ----------
   Widget _chip(String label, TaskFilter value, TasksProvider tasks) {
     final p = context.palette;
     final selected = tasks.filter == value;
@@ -172,13 +168,12 @@ class _MyTasksViewState extends State<_MyTasksView> {
   Widget _buildCard(TaskItem t, String me) {
     final l = context.l10n;
     final p = context.palette;
-    final toMe = t.isAssignedToMe(me); // somebody gave it to me
-    final byMe = t.isAssignedByMe(me); // I gave it to somebody
+    final toMe = t.isAssignedToMe(me);
+    final byMe = t.isAssignedByMe(me);
 
     final overdue = !t.done && t.due.isBefore(DateTime.now());
     final dueColor = overdue ? AppColors.error : p.textSoft;
 
-    // the line with the bell
     final String statusText;
     final IconData statusIcon;
     if (byMe) {
@@ -195,7 +190,6 @@ class _MyTasksViewState extends State<_MyTasksView> {
       statusIcon = AppIcons.reminder;
     }
 
-    // who gave / who got the task
     String? peopleLine;
     if (toMe) {
       peopleLine = l.assignedByLine(t.createdByName);
@@ -205,7 +199,6 @@ class _MyTasksViewState extends State<_MyTasksView> {
       peopleLine = l.fromLine(t.fromName);
     }
 
-    // the checkbox (the person who made the task cannot tick it for the other)
     final Widget leading = byMe
         ? Padding(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
@@ -236,7 +229,6 @@ class _MyTasksViewState extends State<_MyTasksView> {
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        // a task given to me cannot be edited
         onTap: toMe ? null : () => _edit(t),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(4, 8, 4, 10),
@@ -439,7 +431,6 @@ class _MyTasksViewState extends State<_MyTasksView> {
     final l = context.l10n;
     final p = context.palette;
 
-    // rebuilds whenever the provider changes (new data, filter...)
     final tasks = context.watch<TasksProvider>();
 
     return Scaffold(

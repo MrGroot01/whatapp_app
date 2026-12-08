@@ -56,7 +56,7 @@ class _ArchivedChatsScreenState extends State<ArchivedChatsScreen> {
   }
 
   Future<void> _unarchiveSelected() async {
-    final ids = widget.selection.selectedIds; // a copy of the selected ids
+    final ids = widget.selection.selectedIds;
     if (ids.isEmpty) return;
 
     final l = context.l10n;

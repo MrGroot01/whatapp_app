@@ -10,18 +10,18 @@ class Message {
   final String imageBase64;
   final String fileName;
   final bool forwarded;
-  final String replyToId; // the message this one replies to
-  final String replyText; // short preview of that message
-  final String replySenderId; // who wrote that message
-  final Map<String, String> reactions; // account id -> emoji
-  final String contactUid; // shared contact: account id
+  final String replyToId;
+  final String replyText;
+  final String replySenderId;
+  final Map<String, String> reactions;
+  final String contactUid;
   final String contactName;
   final String contactPhone;
   final String contactCountryCode;
-  final int expireAtMs; // disappearing messages: 0 = never disappears
-  final List<String> pollOptions; // poll: the options
-  final bool pollMulti; // poll: can people pick many answers?
-  final Map<String, List<int>> pollVotes; // poll: account id -> option numbers
+  final int expireAtMs;
+  final List<String> pollOptions;
+  final bool pollMulti;
+  final Map<String, List<int>> pollVotes;
 
   Message({
     required this.id,
@@ -61,7 +61,6 @@ class Message {
       });
     }
 
-    // poll options (Firebase gives a List, or a Map when it is not in order)
     final options = <String>[];
     final rawOptions = data['pollOptions'];
     if (rawOptions is List) {
@@ -76,7 +75,6 @@ class Message {
       }
     }
 
-    // poll votes: "0,2" means this person chose option 0 and option 2
     final votes = <String, List<int>>{};
     final rawVotes = data['pollVotes'];
     if (rawVotes is Map) {

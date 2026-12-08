@@ -5,9 +5,6 @@ import '../core/app_localization.dart';
 import '../core/app_theme.dart';
 import '../services/task_service.dart';
 
-// Used for two things:
-//  - a NEW task (from a chat message, or empty)
-//  - EDITING a task (pass `editing`)
 class CreateTaskScreen extends StatefulWidget {
   final TaskItem? editing;
   final String initialTitle;
@@ -17,10 +14,8 @@ class CreateTaskScreen extends StatefulWidget {
   final String chatId;
   final String messageId;
 
-  // the person in the chat (can get this task)
   final String assigneeUid;
   final String assigneeName;
-  // true = start with the chat contact selected (the message was mine)
   final bool assignByDefault;
 
   const CreateTaskScreen({
@@ -49,7 +44,6 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
   late int _reminder;
   bool _saving = false;
 
-  // who the task is for ('' = me)
   String _assignUid = '';
   String _assignName = '';
 
@@ -64,12 +58,10 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
     _titleController =
         TextEditingController(text: t?.title ?? widget.initialTitle);
 
-    // the description is the full message, unless it is the same as the title
     final desc = t?.description ??
         (widget.sourceText == widget.initialTitle ? '' : widget.sourceText);
     _descController = TextEditingController(text: desc);
 
-    // default: tomorrow 9:00 AM, reminder 1 hour before
     final tomorrow = DateTime.now().add(const Duration(days: 1));
     _due = t?.due ??
         DateTime(tomorrow.year, tomorrow.month, tomorrow.day, 9, 0);
@@ -98,7 +90,6 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
 
   bool get _assigned => _assignUid.isNotEmpty;
 
-  // ---------- PICKERS ----------
   Future<void> _pickAssignee() async {
     FocusScope.of(context).unfocus();
     final l = context.l10n;
@@ -288,11 +279,10 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
     if (picked != null && mounted) setState(() => _reminder = picked);
   }
 
-  // ---------- SAVE ----------
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
 
-    final l = context.l10n; // read before any "await"
+    final l = context.l10n;
 
     setState(() => _saving = true);
 
@@ -434,7 +424,6 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
     );
   }
 
-  // ---------- UI PIECES ----------
   InputDecoration _fieldDecoration(String hint) {
     final p = context.palette;
 
@@ -470,7 +459,6 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
     );
   }
 
-  // onTap == null -> the row is shown but cannot be changed
   Widget _pickerTile(IconData icon, String text, VoidCallback? onTap) {
     final p = context.palette;
     return InkWell(
@@ -504,7 +492,6 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
     );
   }
 
-  // the chat message this task was made from
   Widget _buildSourceBox() {
     if (widget.sourceText.isEmpty) return const SizedBox.shrink();
 
@@ -574,7 +561,6 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
                 _pickerTile(
                   _assigned ? AppIcons.addContact : AppIcons.person,
                   _assigned ? _assignName : l.mePersonalTask,
-                  // an assigned task keeps its person once it is saved
                   _isEditing ? null : _pickAssignee,
                 ),
                 _label(l.titleLabel),

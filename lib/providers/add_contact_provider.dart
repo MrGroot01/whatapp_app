@@ -28,7 +28,6 @@ class AddContactProvider extends ChangeNotifier {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseDatabase _database = FirebaseDatabase.instance;
 
-  // the shortest name that is accepted
   static const int minName = 4;
 
   void Function(FoundProfile found)? onFound;
@@ -36,7 +35,7 @@ class AddContactProvider extends ChangeNotifier {
   VoidCallback? onSaved;
 
   Timer? _debounce;
-  int _lookupId = 0; // lets us ignore old, slower lookups
+  int _lookupId = 0;
   LookupState _state = LookupState.idle;
   FoundProfile? _found;
   String _lookupEmail = '';
@@ -61,7 +60,6 @@ class AddContactProvider extends ChangeNotifier {
     return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email);
   }
 
-  // l = the texts of the language in use (the screen passes context.l10n)
   static String? validateName(AppLocalizations l, String? value) {
     final name = value?.trim() ?? '';
 
@@ -83,7 +81,7 @@ class AddContactProvider extends ChangeNotifier {
 
   void onEmailChanged(String value) {
     _debounce?.cancel();
-    _lookupId++; // ignore any lookup that is still running
+    _lookupId++;
     _clearLookup();
 
     final email = value.trim().toLowerCase();
@@ -177,7 +175,7 @@ class AddContactProvider extends ChangeNotifier {
 
       _found = found;
       _state = LookupState.found;
-      onFound?.call(found); // the screen fills the phone and suggests the name
+      onFound?.call(found);
       _safeNotify();
     } on TimeoutException {
       if (_disposed || id != _lookupId) return;

@@ -1,4 +1,3 @@
-// full screen photo viewer: swipe left and right, pinch to zoom
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -8,7 +7,6 @@ import '../core/app_theme.dart';
 import '../models/media_entry.dart';
 import 'widgets/media_widgets.dart';
 
-// full screen photo viewer: swipe left and right, pinch to zoom
 class MediaViewerScreen extends StatefulWidget {
   final List<MediaEntry> images; // newest first
   final int initialIndex;

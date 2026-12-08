@@ -21,7 +21,6 @@ class ContactsProvider extends ChangeNotifier {
   List<Contact> get contacts => _contacts;
   bool get isLoading => _isLoading;
 
-  // called once when the home screen opens
   void start() {
     if (_subscription != null) return;
 
@@ -49,7 +48,6 @@ class ContactsProvider extends ChangeNotifier {
     );
   }
 
-  // ---------- 1. SQLITE (works offline) ----------
   Future<void> _loadLocal(String uid) async {
     try {
       final rows = await DatabaseHelper.getContacts(uid);
@@ -64,7 +62,6 @@ class ContactsProvider extends ChangeNotifier {
       }).toList();
 
       if (_disposed) return;
-      // Use local data immediately; Firebase can refresh it afterward.
       if (!_hasRemoteContacts) _contacts = local;
       _isLoading = false;
       _notify();
@@ -134,7 +131,6 @@ class ContactsProvider extends ChangeNotifier {
     return contacts;
   }
 
-  // never notify after dispose (a late SQLite / Firebase answer)
   void _notify() {
     if (!_disposed) notifyListeners();
   }

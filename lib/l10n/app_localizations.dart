@@ -1513,25 +1513,25 @@ abstract class AppLocalizations {
   /// No description provided for @notificationSettingsMsg.
   ///
   /// In en, this message translates to:
-  /// **'Notification settings'**
+  /// **'Notification settings coming soon'**
   String get notificationSettingsMsg;
 
   /// No description provided for @mediaVisibilitySettingsMsg.
   ///
   /// In en, this message translates to:
-  /// **'Media visibility settings'**
+  /// **'Media visibility settings coming soon'**
   String get mediaVisibilitySettingsMsg;
 
   /// No description provided for @encryptionMsg.
   ///
   /// In en, this message translates to:
-  /// **'This app does not currently implement end-to-end encryption.'**
+  /// **'This app does not currently implement end-to-end encryption.It will coming soon'**
   String get encryptionMsg;
 
   /// No description provided for @blockingNotImplemented.
   ///
   /// In en, this message translates to:
-  /// **'Contact blocking is not implemented yet.'**
+  /// **'Contact blocking is not implemented yet.It will coming soon'**
   String get blockingNotImplemented;
 
   /// No description provided for @calling.
@@ -3015,6 +3015,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not share the app. Please try again.'**
   String get couldNotShareApp;
+
+  /// No description provided for @exportChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Export chat'**
+  String get exportChat;
+
+  /// No description provided for @exportDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Date range'**
+  String get exportDateRange;
+
+  /// No description provided for @exportAllMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'All messages'**
+  String get exportAllMessages;
+
+  /// No description provided for @exportCustomRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom date range'**
+  String get exportCustomRange;
+
+  /// No description provided for @exportFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get exportFrom;
+
+  /// No description provided for @exportTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get exportTo;
+
+  /// No description provided for @exportMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Media'**
+  String get exportMedia;
+
+  /// No description provided for @exportWithoutMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Without media'**
+  String get exportWithoutMedia;
+
+  /// No description provided for @exportIncludeMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Include media'**
+  String get exportIncludeMedia;
+
+  /// No description provided for @exportButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get exportButton;
+
+  /// No description provided for @exportNoMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages in this date range'**
+  String get exportNoMessages;
+
+  /// No description provided for @exportCreating.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating PDF...'**
+  String get exportCreating;
+
+  /// No description provided for @exportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the PDF'**
+  String get exportFailed;
 }
 
 class _AppLocalizationsDelegate
