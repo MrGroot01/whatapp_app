@@ -6,7 +6,7 @@ import '../models/message.dart';
 class ChatSearchProvider extends ChangeNotifier {
   bool _searching = false;
   String _query = '';
-  int _currentMatch = 0; // 0 = the newest match
+  int _currentMatch = 0;
   String? _currentMatchId;
   bool _disposed = false;
 
@@ -33,7 +33,7 @@ class ChatSearchProvider extends ChangeNotifier {
 
   void setQuery(String value) {
     _query = value.trim();
-    _currentMatch = 0; // start from the newest match
+    _currentMatch = 0;
     _notify();
   }
   static bool messageMatches(Message m, String query) {
@@ -48,7 +48,7 @@ class ChatSearchProvider extends ChangeNotifier {
         return m.contactName.toLowerCase().contains(needle) ||
             m.contactPhone.contains(needle);
       default:
-        return false; // photos have no text to search
+        return false;
     }
   }
 

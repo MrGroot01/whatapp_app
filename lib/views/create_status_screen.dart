@@ -8,8 +8,6 @@ import '../core/app_localization.dart';
 import '../core/app_theme.dart';
 import '../services/status_service.dart';
 
-// image == null  -> a text status on a coloured background
-// image != null  -> a photo status with an optional caption
 class CreateStatusScreen extends StatefulWidget {
   final File? image;
 
@@ -41,7 +39,7 @@ class _CreateStatusScreenState extends State<CreateStatusScreen> {
   Future<void> _send() async {
     if (_sending) return;
 
-    final l = context.l10n; // read before any "await"
+    final l = context.l10n;
     final image = widget.image;
     final text = _text.text.trim();
 
@@ -64,7 +62,6 @@ class _CreateStatusScreenState extends State<CreateStatusScreen> {
       if (!mounted) return;
       Navigator.pop(context, true);
     } on TimeoutException {
-      // offline: Firebase keeps the write and sends it when the internet is back
       if (!mounted) return;
       _snack(l.statusOfflineQueued);
       Navigator.pop(context, true);
@@ -158,7 +155,6 @@ class _CreateStatusScreenState extends State<CreateStatusScreen> {
       );
     }
 
-    // ---------- TEXT ----------
     return Scaffold(
       backgroundColor: StatusService.backgrounds[_bg],
       extendBodyBehindAppBar: true,

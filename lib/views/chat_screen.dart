@@ -18,6 +18,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:share_plus/share_plus.dart';
+import '../services/chat_export_service.dart';
 import '../core/app_icons.dart';
 import '../core/app_localization.dart';
 import '../core/app_theme.dart';
@@ -37,11 +39,8 @@ import 'document_preview_screen.dart';
 import 'schedule_message_screen.dart';
 import 'starred_messages_screen.dart';
 
-// Message moved to models/message.dart. This line keeps every file that
-// still imports it from chat_screen.dart working.
 export '../models/message.dart';
 
-// One saved contact, used by the "share contact" and "forward" pickers
 class _SavedContact {
   final String id;
   final String name;
@@ -56,16 +55,22 @@ class _SavedContact {
   });
 }
 
+class _ExportOptions {
+  final DateTime? from;
+  final DateTime? to;
+  final bool withMedia;
+
+  const _ExportOptions({this.from, this.to, required this.withMedia});
+}
+
 class ChatScreen extends StatefulWidget {
   final String name;
   final Color color;
-  final String chatKey; // unique per account + contact
-  final String phone; // contact phone number (without country code)
-  final String countryCode; // e.g. +91
-  // true = a group chat. Then chatKey is the group id and name is the group name.
+  final String chatKey;
+  final String phone;
+  final String countryCode;
   final bool isGroup;
 
-  // open the chat scrolled to this message (from Starred Messages)
   final String jumpToMessageId;
 
   const ChatScreen({
@@ -84,7 +89,6 @@ class ChatScreen extends StatefulWidget {
 }
 
 class _ChatScreenState extends State<ChatScreen> {
-  // the quick reactions shown when you long-press a message
   static const List<String> _quickReactions = [
     '👍',
     '❤️',
@@ -103,9 +107,7 @@ class _ChatScreenState extends State<ChatScreen> {
     '💻', '📱', '🚗', '🏠', '🌞', '🌙', '🌧️', '✅',
   ];
 
-  // ---------- THINGS THAT BELONG TO WIDGETS (they stay here) ----------
   final messageController = TextEditingController();
-  // the message list can jump to any message (Search needs this)
   final ItemScrollController itemScrollController = ItemScrollController();
   final ItemPositionsListener itemPositionsListener =
   ItemPositionsListener.create();
@@ -114,22 +116,16 @@ class _ChatScreenState extends State<ChatScreen> {
   final focusNode = FocusNode();
   final ImagePicker _picker = ImagePicker();
   bool showScrollDown = false;
-  // the message that was just opened from Starred Messages (gets a border)
   String _flashId = '';
-  // a message to jump to as soon as the chat has loaded
   String _pendingJumpId = '';
 
-  // the colours of the theme in use (light or dark)
   AppPalette get _p => context.palette;
 
   String get _myUid => FirebaseAuth.instance.currentUser?.uid ?? '';
 
-  // the "notice board" for this chat in Firebase
-  // both people use the SAME board: the two account ids, sorted, joined by "_"
   late final String _chatId = _makeChatId();
 
   String _makeChatId() {
-    // a group uses its own id as the chat id
     if (widget.isGroup) return widget.chatKey;
     final parts = widget.chatKey.split('_');
     if (parts.length != 2) return widget.chatKey;
@@ -137,37 +133,29 @@ class _ChatScreenState extends State<ChatScreen> {
     return parts.join('_');
   }
 
-  // the account id of the person I am chatting with
   String get _otherUid {
     final parts = widget.chatKey.split('_');
     if (parts.length != 2) return '';
     return parts[0] == _myUid ? parts[1] : parts[0];
   }
 
-  // ---------- PROVIDERS (created and disposed by this screen) ----------
-  // search inside this chat
   late final ChatSearchProvider _search = ChatSearchProvider();
-  // group name, members, admins (only used in a group)
   late final GroupChatProvider _group = GroupChatProvider(
     groupId: widget.chatKey,
     myUid: _myUid,
   );
-  // speech to text
   late final VoiceInputProvider _voice = VoiceInputProvider();
-  // the list of messages (Firebase + outbox), disappearing, read, delete
   late final MessagesProvider _messages = MessagesProvider(
     chatId: _chatId,
     myUid: _myUid,
     isGroup: widget.isGroup,
   );
-  // reply, draft photo, send, send later, forward, documents
   late final ComposerProvider _composer = ComposerProvider(
     chatId: _chatId,
     myUid: _myUid,
     getDisappearMs: () => _messages.disappearMs,
   );
 
-  // my starred messages for this chat (private, saved in SQLite + Firebase)
   late final StarredProvider _starred = StarredProvider(
     myUid: _myUid,
     chatId: _chatId,
@@ -177,7 +165,6 @@ class _ChatScreenState extends State<ChatScreen> {
       ? _group.groupName
       : widget.name;
 
-  // who wrote a message ("You", the contact, or a group member)
   String _senderLabel(String senderId) {
     final l = context.l10n;
     if (senderId == _myUid) return l.you;
@@ -202,27 +189,21 @@ class _ChatScreenState extends State<ChatScreen> {
     super.initState();
     IncomingMessageNotifier.activeChatId = _chatId;
 
-    // the voice provider asks the screen to type text / show a message
     _voice.onText = _setComposerText;
     _voice.onMessage = snack;
 
-    // in a group, learn the names of the people who wrote messages
     _messages.onSenderIds = (ids) => _group.resolveNames(ids);
     _messages.start();
 
-    // the star badge on a bubble follows the starred list
     _starred.addListener(() {
       if (mounted) setState(() {});
     });
     _starred.start();
-    // a starred message whose original is gone starts its 30-day hold
     _messages.addListener(_reconcileStars);
 
-    // opened from Starred Messages: jump when the messages have loaded
     if (widget.jumpToMessageId.isNotEmpty) {
       _pendingJumpId = widget.jumpToMessageId;
       _messages.addListener(_tryPendingJump);
-      // give up after a while (the message may have been deleted)
       Future.delayed(const Duration(seconds: 6), () {
         if (mounted && _pendingJumpId.isNotEmpty) {
           _pendingJumpId = '';
@@ -267,7 +248,6 @@ class _ChatScreenState extends State<ChatScreen> {
     super.dispose();
   }
 
-  // I left the group, was removed, or the group was deleted
   void _leaveScreen() {
     if (!mounted) return;
     snack(context.l10n.noLongerInGroup);
@@ -277,7 +257,6 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
-  // puts text in the message box (typing, or the voice provider)
   void _setComposerText(String text) {
     messageController.value = TextEditingValue(
       text: text,
@@ -286,13 +265,11 @@ class _ChatScreenState extends State<ChatScreen> {
     _composer.setHasText(text.trim().isNotEmpty);
   }
 
-  // ---------- REPLY ----------
   void startReply(Message msg) {
     _composer.startReply(msg);
     focusNode.requestFocus();
   }
 
-  // ---------- SENDING TEXT / IMAGE ----------
   Future<void> sendMessage() async {
     await _voice.stop();
 
@@ -309,7 +286,6 @@ class _ChatScreenState extends State<ChatScreen> {
     scrollToBottom();
   }
 
-  // ---------- SCHEDULE A MESSAGE OR IMAGE ("Send later") ----------
   int _daysFromToday(DateTime when) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -516,8 +492,6 @@ class _ChatScreenState extends State<ChatScreen> {
     snack(l.scheduledFor(_scheduleLabel(picked)));
   }
 
-  // the "Schedule" item of the attach menu: build the message by hand
-  // (title / text, emojis, photo, document, date and time)
   Future<void> openScheduleComposer() async {
     final l = context.l10n;
     if (_myUid.isEmpty) {
@@ -548,9 +522,6 @@ class _ChatScreenState extends State<ChatScreen> {
     snack(l.scheduledFor(_scheduleLabel(result.when)));
   }
 
-  // ---------- CALL ----------
-  // Video call -> the in-app call screen (camera)
-  // Voice call -> the phone's own dialer with the number already typed in
   void openCallScreen({required bool video}) {
     final l = context.l10n;
     closePanels();
@@ -591,7 +562,6 @@ class _ChatScreenState extends State<ChatScreen> {
   Future<void> dialNumber() async {
     final l = context.l10n;
 
-    // remove spaces, dashes and brackets from the saved number
     var number = widget.phone.replaceAll(RegExp(r'[\s\-()]'), '');
 
     if (number.isEmpty) {
@@ -599,7 +569,6 @@ class _ChatScreenState extends State<ChatScreen> {
       return;
     }
 
-    // add the country code (for example +91) unless the number already has one
     if (!number.startsWith('+')) {
       number =
       '${widget.countryCode}${number.replaceFirst(RegExp(r'^0+'), '')}';
@@ -614,7 +583,6 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
-  // ---------- CAMERA / GALLERY / DOCUMENT ----------
   Future<void> pickFromCamera() async {
     final l = context.l10n;
     try {
@@ -677,7 +645,6 @@ class _ChatScreenState extends State<ChatScreen> {
     );
     if (result == null || !mounted) return;
 
-    // send every document, one after the other
     for (final d in result.files) {
       final error = await _composer.sendDocument(d.file, d.name);
       if (!mounted) return;
@@ -687,7 +654,6 @@ class _ChatScreenState extends State<ChatScreen> {
       }
     }
 
-    // the caption goes as a normal text message right after the documents
     final caption = result.caption.trim();
     if (caption.isNotEmpty) {
       final error = await _composer.sendMessage(caption);
@@ -711,8 +677,6 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
-  // opens a document: new ones are Base64 inside the message,
-  // old ones are a Storage url
   Future<void> openFileMessage(Message msg) async {
     final l = context.l10n;
     if (msg.imageBase64.isEmpty) {
@@ -738,7 +702,6 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
-  // ---------- SAVED CONTACTS (for share + forward) ----------
   Color _colorFor(String key) {
     const colors = [
       Color(0xFFE91E63),
@@ -786,9 +749,6 @@ class _ChatScreenState extends State<ChatScreen> {
     return list;
   }
 
-  // a bottom sheet with a search box and the list of saved contacts
-  // multi = false -> tap one contact and the sheet closes
-  // multi = true  -> tick several contacts, then press the send button
   Future<List<_SavedContact>?> _pickContacts({
     required String title,
     required bool multi,
@@ -1005,7 +965,6 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  // ---------- SHARE A CONTACT ----------
   Future<void> shareContact() async {
     final picked = await _pickContacts(
       title: context.l10n.shareContactTitle,
@@ -1028,7 +987,6 @@ class _ChatScreenState extends State<ChatScreen> {
     scrollToBottom();
   }
 
-  // tap on a shared contact card
   Future<void> showContactCard(Message msg) async {
     final uid = msg.contactUid;
     final canUse = uid.isNotEmpty && uid != _myUid;
@@ -1206,13 +1164,11 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
-  // ---------- REACTIONS ----------
   Future<void> reactTo(Message msg, String emoji) async {
     final error = await _messages.reactTo(msg, emoji);
     if (error != null) snack(error);
   }
 
-  // the "+" button: pick any emoji from the full list
   void pickAnyEmoji(Message msg) {
     showModalBottomSheet(
       context: context,
@@ -1244,7 +1200,6 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  // ---------- FORWARD ----------
   Future<void> forwardMessage(Message msg) async {
     final l = context.l10n;
 
@@ -1274,8 +1229,6 @@ class _ChatScreenState extends State<ChatScreen> {
           : l.forwardedToCount(done, picked.length),
     );
   }
-
-  // ---------- CREATE A TASK FROM A MESSAGE ----------
   void createTaskFromMessage(Message msg) {
     final text = msg.type == 'text' ? msg.text : ComposerProvider.previewOf(msg);
     final firstLine = text.split('\n').first.trim();
@@ -1302,15 +1255,11 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  // ---------- SPEECH TO TEXT (the provider does the work) ----------
-  // tap the mic: start listening (in the chosen language)
   Future<void> toggleListening() async {
     closePanels();
     await _voice.start(messageController.text);
   }
 
-  // choose the language the mic understands: English, Kannada or Hindi
-  // (long-press the mic, or tap the language chip while listening)
   void showVoiceLanguageSheet() {
     closePanels();
     final l = context.l10n;
@@ -1384,7 +1333,6 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  // small bar shown while the mic is listening
   Widget buildListeningBar() {
     final l = context.l10n;
     final p = _p;
@@ -1411,7 +1359,6 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
             ),
           ),
-          // tap to change the language (the mic restarts in the new one)
           InkWell(
             borderRadius: BorderRadius.circular(14),
             onTap: showVoiceLanguageSheet,
@@ -1457,12 +1404,11 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  // ---------- ACTIONS ----------
   void scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (itemScrollController.isAttached) {
         itemScrollController.scrollTo(
-          index: 0, // the list is reversed: item 0 is the newest message
+          index: 0,
           duration: const Duration(milliseconds: 250),
           curve: Curves.easeOut,
         );
@@ -1470,7 +1416,6 @@ class _ChatScreenState extends State<ChatScreen> {
     });
   }
 
-  // shows the "scroll down" button when the newest message is out of view
   void _onPositionsChanged() {
     final positions = itemPositionsListener.itemPositions.value;
     if (positions.isEmpty || !mounted) return;
@@ -1480,7 +1425,6 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
-  // ---------- SEARCH IN CHAT (the provider keeps the state) ----------
   void startSearch() {
     searchController.clear();
     _search.start();
@@ -1501,7 +1445,6 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  // delta = 1 -> older match (up arrow), delta = -1 -> newer match (down arrow)
   void goToMatch(int delta) {
     final items = _messages.buildItems().reversed.toList();
     if (_search.move(delta, items)) _jumpToCurrentMatch(animate: true);
@@ -1525,8 +1468,6 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
-  // text with the searched words highlighted in yellow
-  // (the current match is orange)
   Widget _highlightedText(String text, String messageId, {double fontSize = 17}) {
     final style = GoogleFonts.poppins(
       color: _p.textDark,
@@ -1545,7 +1486,6 @@ class _ChatScreenState extends State<ChatScreen> {
         ? AppColors.highlightCurrent
         : AppColors.highlight;
 
-    // the yellow / orange stays light in both themes, so the text on it is dark
     final spans = <TextSpan>[];
     var start = 0;
     while (true) {
@@ -1571,7 +1511,6 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
 
-  // keeps the starred copies in step with this chat
   void _reconcileStars() {
     if (!_messages.hasServerData || _myUid.isEmpty) return;
 
@@ -1582,8 +1521,6 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  // ---------- STARRED MESSAGES ----------
-  // the three-dot menu: starred messages of THIS chat only
   Future<void> openStarred() async {
     closePanels();
 
@@ -1593,7 +1530,6 @@ class _ChatScreenState extends State<ChatScreen> {
         builder: (_) => StarredMessagesScreen(
           chatId: _chatId,
           chatTitle: _title,
-          // tapping a message closes the list and returns its id
           onOpen: (ctx, s) => Navigator.pop(ctx, s.messageId),
         ),
       ),
@@ -1602,9 +1538,6 @@ class _ChatScreenState extends State<ChatScreen> {
     if (messageId != null && mounted) jumpToMessage(messageId);
   }
 
-  // scroll to a message and mark it for a moment
-  // scroll to a message and mark it for a moment
-  // returns false when the message is not in the list
   bool jumpToMessage(String messageId, {bool silent = false}) {
     final items = _messages.buildItems().reversed.toList();
     final index = items.indexWhere((i) => i is Message && i.id == messageId);
@@ -1634,7 +1567,6 @@ class _ChatScreenState extends State<ChatScreen> {
     return true;
   }
 
-  // called every time the messages change, until the jump has worked
   void _tryPendingJump() {
     if (_pendingJumpId.isEmpty || _messages.loading) return;
 
@@ -1689,7 +1621,6 @@ class _ChatScreenState extends State<ChatScreen> {
       );
   }
 
-  // star / unstar a message (private: only I see my stars)
   Future<void> toggleStar(Message msg) async {
     final l = context.l10n;
 
@@ -1791,7 +1722,233 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
-  // long-press on a message: emoji reactions + Reply / Forward / Copy / Delete
+  Future<_ExportOptions?> _askExportOptions() {
+    final p = _p;
+    final l = context.l10n;
+    final fmt = DateFormat('d MMM y');
+    bool allMessages = true;
+    bool withMedia = false;
+    DateTime? from;
+    DateTime? to;
+
+    return showDialog<_ExportOptions>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          Widget choice(bool selected, String label, VoidCallback onTap) {
+            return InkWell(
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Row(
+                  children: [
+                    Icon(
+                      selected
+                          ? Icons.radio_button_checked
+                          : Icons.radio_button_unchecked,
+                      color: selected ? AppColors.emerald : p.textSoft,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        label,
+                        style: GoogleFonts.poppins(
+                          color: p.textDark,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
+
+          Future<void> pickDate(bool isFrom) async {
+            final now = DateTime.now();
+            final d = await showDatePicker(
+              context: context,
+              initialDate: (isFrom ? from : to) ?? now,
+              firstDate: DateTime(2020),
+              lastDate: now,
+            );
+            if (d == null) return;
+            setDialogState(() {
+              if (isFrom) {
+                from = d;
+              } else {
+                to = d;
+              }
+            });
+          }
+
+          Widget dateButton(String label, DateTime? value, bool isFrom) {
+            return Expanded(
+              child: OutlinedButton(
+                onPressed: () => pickDate(isFrom),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: p.textDark,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                ),
+                child: Text(
+                  value == null ? label : fmt.format(value),
+                  style: GoogleFonts.poppins(fontSize: 13),
+                ),
+              ),
+            );
+          }
+
+          final canExport = allMessages ||
+              (from != null && to != null && !from!.isAfter(to!));
+
+          return AlertDialog(
+            backgroundColor: p.card,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+            ),
+            title: Text(
+              l.exportChat,
+              style: GoogleFonts.poppins(color: p.textDark, fontSize: 22),
+            ),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l.exportDateRange,
+                    style: GoogleFonts.poppins(
+                      color: p.textSoft,
+                      fontSize: 14,
+                    ),
+                  ),
+                  choice(allMessages, l.exportAllMessages,
+                          () => setDialogState(() => allMessages = true)),
+                  choice(!allMessages, l.exportCustomRange,
+                          () => setDialogState(() => allMessages = false)),
+                  if (!allMessages)
+                    Row(
+                      children: [
+                        dateButton(l.exportFrom, from, true),
+                        const SizedBox(width: 8),
+                        dateButton(l.exportTo, to, false),
+                      ],
+                    ),
+                  const Divider(height: 28),
+                  Text(
+                    l.exportMedia,
+                    style: GoogleFonts.poppins(
+                      color: p.textSoft,
+                      fontSize: 14,
+                    ),
+                  ),
+                  choice(!withMedia, l.exportWithoutMedia,
+                          () => setDialogState(() => withMedia = false)),
+                  choice(withMedia, l.exportIncludeMedia,
+                          () => setDialogState(() => withMedia = true)),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: Text(
+                  l.cancel,
+                  style: GoogleFonts.poppins(
+                    color: p.accent,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              ElevatedButton(
+                onPressed: canExport
+                    ? () => Navigator.pop(
+                  dialogContext,
+                  _ExportOptions(
+                    from: allMessages ? null : from,
+                    to: allMessages
+                        ? null
+                        : DateTime(
+                        to!.year, to!.month, to!.day, 23, 59, 59),
+                    withMedia: withMedia,
+                  ),
+                )
+                    : null,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.emerald,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                ),
+                child: Text(
+                  l.exportButton,
+                  style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  List<Message> _messagesForExport(_ExportOptions options) {
+    final list = _messages.messages.where((m) {
+      if (options.from != null) {
+        final start = DateTime(
+          options.from!.year,
+          options.from!.month,
+          options.from!.day,
+        );
+        if (m.time.isBefore(start)) return false;
+      }
+      if (options.to != null && m.time.isAfter(options.to!)) return false;
+      return true;
+    }).toList();
+
+    list.sort((a, b) => a.time.compareTo(b.time));
+    return list;
+  }
+
+  Future<void> exportChat() async {
+    final l = context.l10n;
+    closePanels();
+    final options = await _askExportOptions();
+    if (options == null || !mounted) return;
+
+    final list = _messagesForExport(options);
+    if (list.isEmpty) {
+      snack(l.exportNoMessages);
+      return;
+    }
+
+    final fmt = DateFormat('d MMM y');
+    final rangeLabel = options.from == null
+        ? l.exportAllMessages
+        : '${fmt.format(options.from!)} to ${fmt.format(options.to!)}';
+
+    snack(l.exportCreating);
+    try {
+      final file = await ChatExportService.buildTextPdf(
+        title: 'Chat with $_title',
+        rangeLabel: rangeLabel,
+        messages: list,
+        senderOf: (m) => _senderLabel(m.senderId),
+        withMedia: options.withMedia,
+      );
+      if (!mounted) return;
+      await SharePlus.instance.share(
+        ShareParams(files: [XFile(file.path)], text: 'Chat with $_title'),
+      );
+    } catch (e) {
+      debugPrint('Export failed: $e');
+      snack(l.exportFailed);
+    }
+  }
+
+
+
   void showMessageOptions(Message msg) {
     closePanels();
     final l = context.l10n;
@@ -1884,7 +2041,6 @@ class _ChatScreenState extends State<ChatScreen> {
               },
             ),
 
-            // the server refused this message: send it again
             if (msg.status == -2)
               ListTile(
                 leading: Icon(AppIcons.retry, color: p.accent),
@@ -1901,7 +2057,6 @@ class _ChatScreenState extends State<ChatScreen> {
                 },
               ),
 
-            // only text messages can be copied
             if (msg.type == 'text')
               ListTile(
                 leading: Icon(
@@ -1921,7 +2076,6 @@ class _ChatScreenState extends State<ChatScreen> {
                   snack(l.copied);
                 },
               ),
-            // star / unstar (private to me)
             ListTile(
               leading: Icon(
                 _starred.isStarred(_chatId, msg.id)
@@ -1944,7 +2098,6 @@ class _ChatScreenState extends State<ChatScreen> {
               },
             ),
 
-            // only your own messages can be deleted
             if (msg.isMe)
               ListTile(
                 leading:
@@ -1973,7 +2126,6 @@ class _ChatScreenState extends State<ChatScreen> {
     final l = context.l10n;
     final p = _p;
 
-    // one round icon with its label (like WhatsApp)
     Widget item(
         BuildContext sheetContext,
         IconData icon,
@@ -2012,13 +2164,11 @@ class _ChatScreenState extends State<ChatScreen> {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.transparent, // so the card can float
+      backgroundColor: Colors.transparent,
       elevation: 0,
       barrierColor: Colors.black26,
       builder: (sheetContext) => SafeArea(
         child: Padding(
-          // gap on left, right and bottom. The bottom gap keeps the card
-          // above the message box. Change 72 if you want it higher / lower.
           padding: const EdgeInsets.fromLTRB(12, 0, 0, 72),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
@@ -2081,7 +2231,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     item(
                       sheetContext,
                       Icons.schedule_send,
-                      l.attachSchedule, // was the hardcoded 'Schedule'
+                      l.attachSchedule,
                       const Color(0xFFFF9800),
                       openScheduleComposer,
                     ),
@@ -2095,15 +2245,12 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  // ---------- HELPERS ----------
-  // 3:05 pm in English (as before); the language's own style in the others
   String formatTime(DateTime t) {
     final locale = Localizations.localeOf(context);
     if (locale.languageCode != 'en') {
       try {
         return DateFormat.jm(locale.toString()).format(t);
       } catch (_) {
-        // fall through to the plain format below
       }
     }
     final hour = t.hour % 12 == 0 ? 12 : t.hour % 12;
@@ -2121,7 +2268,6 @@ class _ChatScreenState extends State<ChatScreen> {
     if (diff == 0) return l.today;
     if (diff == 1) return l.yesterday;
 
-    // 20 Nov 2026, with the month name of the language in use
     try {
       return DateFormat(
         'd MMM y',
@@ -2132,7 +2278,6 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
-  // ---------- UI PIECES ----------
   Widget buildDateChip(DateTime day) {
     final p = _p;
     return Center(
@@ -2159,22 +2304,18 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Widget buildTick(int status) {
-    // Waiting for internet
     if (status == -1) {
       return const Icon(AppIcons.pending, size: 16, color: AppColors.tickGrey);
     }
 
-    // Failed to send
     if (status == -2) {
       return const Icon(AppIcons.error, size: 17, color: AppColors.error);
     }
 
-    // Sent: one grey tick
     if (status == 0) {
       return const Icon(AppIcons.tickSent, size: 17, color: AppColors.tickGrey);
     }
 
-    // Delivered: two grey ticks
     if (status == 1) {
       return const Icon(
         AppIcons.tickDelivered,
@@ -2183,7 +2324,6 @@ class _ChatScreenState extends State<ChatScreen> {
       );
     }
 
-    // Read: two blue ticks
     return const Icon(
       AppIcons.tickDelivered,
       size: 17,
@@ -2191,7 +2331,6 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  // the quoted message shown at the top of a reply bubble
   Widget buildReplyQuote(Message msg) {
     final p = _p;
     final fromMe = msg.replySenderId == _myUid;
@@ -2244,7 +2383,6 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  // the small emoji badge under a message
   Widget buildReactions(Message msg) {
     final p = _p;
     final emojis = msg.reactions.values.toSet().take(3).join(' ');
@@ -2281,11 +2419,9 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  // text, image, file or contact card inside a bubble
   Widget buildContent(Message msg) {
     final p = _p;
 
-    // A shared contact card
     if (msg.type == 'contact') {
       return InkWell(
         onTap: () => showContactCard(msg),
@@ -2340,7 +2476,6 @@ class _ChatScreenState extends State<ChatScreen> {
       );
     }
 
-    // New image messages are loaded from Base64 in Realtime Database.
     if (msg.type == 'image' && msg.imageBase64.isNotEmpty) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2397,7 +2532,6 @@ class _ChatScreenState extends State<ChatScreen> {
       );
     }
 
-    // Support older image messages that were saved as Storage URLs.
     if (msg.type == 'image' && msg.url.isNotEmpty) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2501,7 +2635,6 @@ class _ChatScreenState extends State<ChatScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // in a group: who wrote this message
               if (widget.isGroup && !msg.isMe)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 3),
@@ -2547,7 +2680,6 @@ class _ChatScreenState extends State<ChatScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // small timer icon: this message will disappear
                     if (msg.expireAtMs > 0) ...[
                       Icon(
                         AppIcons.disappearing,
@@ -2557,7 +2689,6 @@ class _ChatScreenState extends State<ChatScreen> {
                       const SizedBox(width: 3),
                     ],
 
-                    // small star: I starred this message
                     if (_starred.isStarred(_chatId, msg.id)) ...[
                       Icon(
                         AppIcons.starredBadge,
@@ -2697,7 +2828,6 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  // the bar above the input while replying
   Widget buildReplyBar() {
     final p = _p;
     final r = _composer.replyingTo!;
@@ -2886,8 +3016,6 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
               const SizedBox(width: 8),
               GestureDetector(
-                // long-press when there is something to send = "Send later"
-                // long-press on the mic = choose the voice language
                 onLongPress: listening
                     ? null
                     : (_hasDraftContent
@@ -2916,7 +3044,6 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  // Open the WhatsApp-style contact information page from the chat header.
   void openContactInfo() {
     if (widget.isGroup) {
       openGroupInfo();
@@ -2942,7 +3069,6 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  // members, name, exit group ...
   void openGroupInfo() {
     closePanels();
     Navigator.push(
@@ -2956,7 +3082,6 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  // photos, documents and links shared in this chat
   void openMedia() {
     closePanels();
     Navigator.push(
@@ -2992,7 +3117,6 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  // the normal top bar of the chat
   AppBar buildNormalAppBar() {
     final l = context.l10n;
 
@@ -3007,7 +3131,6 @@ class _ChatScreenState extends State<ChatScreen> {
         onTap: openContactInfo,
         child: Row(
           children: [
-            // the contact's DP (live), or the first letter / group icon
             StreamBuilder<DatabaseEvent>(
               stream: widget.isGroup || _otherUid.isEmpty
                   ? null
@@ -3114,6 +3237,10 @@ class _ChatScreenState extends State<ChatScreen> {
               case 'starred':
                 openStarred();
                 break;
+
+              case 'export':
+                exportChat();
+                break;
               case 'clear':
                 clearChat();
                 break;
@@ -3136,7 +3263,11 @@ class _ChatScreenState extends State<ChatScreen> {
               AppIcons.starredMessages,
               l.starredMessages,
             ),
-            // in a group only the admin can clear the chat for everyone
+            _menuItem(
+              'export',
+              Icons.picture_as_pdf_outlined,
+              l.exportChat,
+            ),
             if (!widget.isGroup || _group.isAdmin) ...[
               const PopupMenuDivider(),
               _menuItem(
@@ -3152,7 +3283,6 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  // the top bar while searching: a text box, a counter and two arrows
   AppBar buildSearchAppBar(int total) {
     final l = context.l10n;
 
@@ -3209,9 +3339,6 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  // build() connects the providers to the screen.
-  // Every time one of the five providers changes, the Consumer5 rebuilds
-  // the screen (like setState did before).
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
@@ -3233,15 +3360,12 @@ class _ChatScreenState extends State<ChatScreen> {
   Widget _buildScaffold() {
     final p = _p;
 
-    // the list shown on screen: newest first (the list is reversed)
     final items = _messages.buildItems().reversed.toList();
 
-    // search results: the positions of the messages that match
     final searching = _search.searching;
     final matches = searching ? _search.refresh(items) : <int>[];
 
     return PopScope(
-      // the phone's back button closes the search first
       canPop: !searching,
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop && searching) stopSearch();
@@ -3253,10 +3377,8 @@ class _ChatScreenState extends State<ChatScreen> {
             : buildNormalAppBar(),
         body: Column(
           children: [
-            // internet / waiting-to-send message
             const ConnectionBanner(),
 
-            // disappearing messages notice
             if (_messages.disappearMs > 0)
               Container(
                 width: double.infinity,
@@ -3277,7 +3399,6 @@ class _ChatScreenState extends State<ChatScreen> {
                 ),
               ),
 
-            // MESSAGES
             Expanded(
               child: Stack(
                 children: [
@@ -3305,11 +3426,9 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
             ),
 
-            // upload progress
             if (_composer.uploading)
               const LinearProgressIndicator(color: AppColors.emerald),
 
-            // BOTTOM BAR (hidden while searching, like WhatsApp)
             if (!searching)
               SafeArea(
                 top: false,

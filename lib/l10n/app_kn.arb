@@ -511,5 +511,18 @@
               "shareApp": "ಆ್ಯಪ್ ಹಂಚಿಕೊಳ್ಳಿ",
               "shareAppSub": "ಸ್ನೇಹಿತರಿಗೆ ಡೌನ್‌ಲೋಡ್ ಲಿಂಕ್ ಕಳುಹಿಸಿ",
               "shareAppMessage": "Velora ನಲ್ಲಿ ನನ್ನೊಂದಿಗೆ ಸೇರಿ! ಆ್ಯಪ್ ಅನ್ನು ಇಲ್ಲಿ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ: {link}",
-              "couldNotShareApp": "ಆ್ಯಪ್ ಹಂಚಿಕೊಳ್ಳಲು ಆಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+              "couldNotShareApp": "ಆ್ಯಪ್ ಹಂಚಿಕೊಳ್ಳಲು ಆಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+                  "exportChat": "ಚಾಟ್ ಎಕ್ಸ್‌ಪೋರ್ಟ್ ಮಾಡಿ",
+                  "exportDateRange": "ದಿನಾಂಕ ಶ್ರೇಣಿ",
+                  "exportAllMessages": "ಎಲ್ಲಾ ಸಂದೇಶಗಳು",
+                  "exportCustomRange": "ಕಸ್ಟಮ್ ದಿನಾಂಕ ಶ್ರೇಣಿ",
+                  "exportFrom": "ಇಂದ",
+                  "exportTo": "ವರೆಗೆ",
+                  "exportMedia": "ಮೀಡಿಯಾ",
+                  "exportWithoutMedia": "ಮೀಡಿಯಾ ಇಲ್ಲದೆ",
+                  "exportIncludeMedia": "ಮೀಡಿಯಾ ಸೇರಿಸಿ",
+                  "exportButton": "ಎಕ್ಸ್‌ಪೋರ್ಟ್",
+                  "exportNoMessages": "ಈ ದಿನಾಂಕ ಶ್ರೇಣಿಯಲ್ಲಿ ಯಾವುದೇ ಸಂದೇಶಗಳಿಲ್ಲ",
+                  "exportCreating": "PDF ತಯಾರಿಸಲಾಗುತ್ತಿದೆ...",
+                  "exportFailed": "PDF ತಯಾರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ"
 }

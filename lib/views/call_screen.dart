@@ -12,7 +12,6 @@ class CallScreen extends StatefulWidget {
   final String phone;
   final String countryCode;
   final bool video;
-  // true = start with the camera on
   final String myUid;
   final String otherUid;
 
@@ -35,10 +34,10 @@ class _CallScreenState extends State<CallScreen> with WidgetsBindingObserver {
   CameraController? _controller;
   List<CameraDescription> _cameras = [];
 
-  bool _cameraOn = false; // the user wants the camera on
-  bool _cameraReady = false; // the preview is running
-  bool _starting = false; // the camera is being opened right now
-  bool _front = true; // front (selfie) or back camera
+  bool _cameraOn = false;
+  bool _cameraReady = false;
+  bool _starting = false;
+  bool _front = true;
   bool _muted = false;
   bool _speaker = false;
 
@@ -47,7 +46,6 @@ class _CallScreenState extends State<CallScreen> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
 
-    // video call button -> open the camera straight away
     if (widget.video) {
       _cameraOn = true;
       _startCamera();
@@ -61,8 +59,6 @@ class _CallScreenState extends State<CallScreen> with WidgetsBindingObserver {
     super.dispose();
   }
 
-  // release the camera when the app goes to the background,
-  // and open it again when the user comes back
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.inactive) {
@@ -73,7 +69,6 @@ class _CallScreenState extends State<CallScreen> with WidgetsBindingObserver {
     }
   }
 
-  // ---------- CAMERA ----------
   Future<void> _startCamera() async {
     if (_starting) return;
     _starting = true;
@@ -99,7 +94,6 @@ class _CallScreenState extends State<CallScreen> with WidgetsBindingObserver {
       );
       await controller.initialize();
 
-      // the user left the screen or switched the camera off meanwhile
       if (!mounted || !_cameraOn) {
         await controller.dispose();
         return;
@@ -173,8 +167,6 @@ class _CallScreenState extends State<CallScreen> with WidgetsBindingObserver {
       );
   }
 
-  // ---------- UI PIECES ----------
-  // the camera picture fills the whole screen (no stretching)
   Widget _buildCameraBackground() {
     final c = _controller!;
     final size = MediaQuery.of(context).size;
@@ -410,7 +402,6 @@ class _CallScreenState extends State<CallScreen> with WidgetsBindingObserver {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // BACKGROUND: your camera, or the dark green gradient
           if (showVideo)
             _buildCameraBackground()
           else
@@ -427,7 +418,6 @@ class _CallScreenState extends State<CallScreen> with WidgetsBindingObserver {
               ),
             ),
 
-          // dark shade over the camera, so the white text can be read
           if (showVideo)
             const Positioned.fill(
               child: DecoratedBox(

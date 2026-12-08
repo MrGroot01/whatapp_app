@@ -81,7 +81,6 @@ class ChatListProvider extends ChangeNotifier {
         notifyListeners();
       },
       onError: (Object e) {
-        // for example: no permission for this chat
         debugPrint('[ChatListProvider] Last message error ($chatId): $e');
       },
     );
@@ -149,7 +148,6 @@ class ChatListProvider extends ChangeNotifier {
     }
 
     for (final c in contacts) {
-      // search finds a contact by name or phone number
       final matches = c.name.toLowerCase().contains(q) || c.phone.contains(q);
       if (!matches) continue;
       final chatId = chatIdWith(c.id);

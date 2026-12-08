@@ -16,7 +16,7 @@ import 'widgets/media_widgets.dart';
 class ChatMediaScreen extends StatefulWidget {
   final String chatId;
   final String name;
-  final int initialTab; // 0 = Media, 1 = Docs, 2 = Links
+  final int initialTab;
 
   const ChatMediaScreen({
     super.key,
@@ -30,7 +30,6 @@ class ChatMediaScreen extends StatefulWidget {
 }
 
 class _ChatMediaScreenState extends State<ChatMediaScreen> {
-  // created ONCE, so the screen does not re-subscribe on every redraw
   late final Stream<List<MediaEntry>> _stream = mediaStream(widget.chatId);
 
   void _openViewer(List<MediaEntry> images, int index) {
@@ -114,7 +113,6 @@ class _ChatMediaScreenState extends State<ChatMediaScreen> {
     );
   }
 
-  // ---------- TAB 1: PHOTOS, grouped by month ----------
   Widget _mediaTab(List<MediaEntry> images) {
     final p = context.palette;
 
@@ -122,7 +120,6 @@ class _ChatMediaScreenState extends State<ChatMediaScreen> {
       return _empty(AppIcons.media, context.l10n.noPhotosYet);
     }
 
-    // the list is already newest first, so the months come in order
     final groups = <String, List<MediaEntry>>{};
     for (final e in images) {
       groups.putIfAbsent(monthYear(e.time), () => []).add(e);
@@ -170,7 +167,6 @@ class _ChatMediaScreenState extends State<ChatMediaScreen> {
     );
   }
 
-  // ---------- TAB 2: DOCUMENTS ----------
   Widget _docsTab(List<MediaEntry> files) {
     final l = context.l10n;
     final p = context.palette;
@@ -222,7 +218,6 @@ class _ChatMediaScreenState extends State<ChatMediaScreen> {
     );
   }
 
-  // ---------- TAB 3: LINKS ----------
   Widget _linksTab(List<MediaEntry> links) {
     final l = context.l10n;
     final p = context.palette;

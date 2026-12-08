@@ -35,7 +35,7 @@ class AccountProvider extends ChangeNotifier {
   String? _profileEmail;
   String _photoRaw = '';
   Uint8List? _photoBytes;
-  File? _localImage; // the phone's own copy of my picture
+  File? _localImage;
   bool _uploadingPhoto = false;
   bool _savingName = false;
 
@@ -61,7 +61,6 @@ class AccountProvider extends ChangeNotifier {
 
   String? get _uid => FirebaseAuth.instance.currentUser?.uid;
 
-  // the same rules as the nickname
   static String? validateName(AppLocalizations l, String? value) {
     final name = value?.trim() ?? '';
     if (name.isEmpty) return l.enterYourName;
@@ -122,7 +121,6 @@ class AccountProvider extends ChangeNotifier {
     });
   }
 
-  // the picture saved on this phone (works offline)
   Future<void> _loadLocalImage() async {
     final uid = _uid;
     if (uid == null) return;

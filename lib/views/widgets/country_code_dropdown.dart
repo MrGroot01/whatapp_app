@@ -3,11 +3,9 @@ import 'package:flutter/material.dart';
 import '../../core/app_theme.dart';
 import '../../services/phone_helper.dart';
 
-// The one country code dropdown used by Sign up and Add contact.
-// The closed box shows only the code, so it never overflows.
 class CountryCodeDropdown extends StatelessWidget {
   final String value;
-  final ValueChanged<String>? onChanged; // null = disabled (greyed)
+  final ValueChanged<String>? onChanged;
   final InputDecoration decoration;
 
   const CountryCodeDropdown({
@@ -28,11 +26,9 @@ class CountryCodeDropdown extends StatelessWidget {
     final enabled = onChanged != null;
 
     return DropdownButtonFormField<String>(
-      // a new key when the value changes, so auto-fill shows immediately
       key: ValueKey(value),
       initialValue: value,
       isExpanded: true,
-      // the open list and the text follow the theme
       dropdownColor: p.card,
       style: Theme.of(context).textTheme.titleMedium?.copyWith(
         color: p.textDark,

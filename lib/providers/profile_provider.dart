@@ -12,8 +12,8 @@ class ProfileProvider extends ChangeNotifier {
   final FirebaseDatabase _database = FirebaseDatabase.instance;
 
   File? _localImage;
-  String _sharedEncoded = ''; // the last base64 text from Firebase
-  MemoryImage? _sharedImage; // decoded once, not on every rebuild
+  String _sharedEncoded = '';
+  MemoryImage? _sharedImage;
 
   StreamSubscription<DatabaseEvent>? _subscription;
   bool _started = false;
@@ -42,7 +42,6 @@ class ProfileProvider extends ChangeNotifier {
         final value = event.snapshot.value;
         final encoded = value is String ? value : '';
 
-        // nothing new: do not decode again
         if (encoded == _sharedEncoded) return;
         _sharedEncoded = encoded;
         _sharedImage = _decode(encoded);

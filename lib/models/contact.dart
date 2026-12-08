@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-// One saved contact (a person I can chat with).
 class Contact {
   final String id;
   final String name;

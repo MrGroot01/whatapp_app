@@ -1,9 +1,8 @@
-// lib/services/phone_helper.dart
 import '../core/app_localization.dart';
 
 class CountryCode {
-  final String code; // for example '+91'
-  final String label; // for example '+91 IN'
+  final String code;
+  final String label;
 
   const CountryCode(this.code, this.label);
 }
@@ -19,13 +18,10 @@ class PhoneHelper {
     CountryCode('+971', '+971 UAE'),
   ];
 
-  // remove spaces, dashes and brackets
   static String clean(String value) {
     return value.replaceAll(RegExp(r'[\s()\-]'), '');
   }
 
-  // digits only, 6 to 15 digits (after cleaning),
-  // with the message in the language of the app
   static String? validateLocalized(AppLocalizations l, String? value) {
     final phone = clean(value ?? '');
 
@@ -35,7 +31,6 @@ class PhoneHelper {
     return null;
   }
 
-  // phoneIndex key = country code digits + number, for example 917483594561
   static String indexKey(String countryCode, String phone) {
     final codeDigits = countryCode.replaceAll(RegExp(r'[^0-9]'), '');
     return '$codeDigits${clean(phone)}';

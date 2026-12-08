@@ -511,5 +511,18 @@
                 "shareApp": "యాప్‌ను షేర్ చేయి",
                 "shareAppSub": "స్నేహితులకు డౌన్‌లోడ్ లింక్ పంపండి",
                 "shareAppMessage": "Velora లో నాతో చేరండి! యాప్‌ను ఇక్కడ ఇన్‌స్టాల్ చేయండి: {link}",
-                "couldNotShareApp": "యాప్‌ను షేర్ చేయలేకపోయాం. దయచేసి మళ్లీ ప్రయత్నించండి."
+                "couldNotShareApp": "యాప్‌ను షేర్ చేయలేకపోయాం. దయచేసి మళ్లీ ప్రయత్నించండి.",
+                    "exportChat": "చాట్‌ను ఎగుమతి చేయండి",
+                    "exportDateRange": "తేదీ పరిధి",
+                    "exportAllMessages": "అన్ని సందేశాలు",
+                    "exportCustomRange": "అనుకూల తేదీ పరిధి",
+                    "exportFrom": "నుండి",
+                    "exportTo": "వరకు",
+                    "exportMedia": "మీడియా",
+                    "exportWithoutMedia": "మీడియా లేకుండా",
+                    "exportIncludeMedia": "మీడియాతో సహా",
+                    "exportButton": "ఎగుమతి",
+                    "exportNoMessages": "ఈ తేదీ పరిధిలో సందేశాలు లేవు",
+                    "exportCreating": "PDF తయారవుతోంది...",
+                    "exportFailed": "PDF తయారు చేయలేకపోయాము"
 }

@@ -18,7 +18,6 @@ import 'chat_screen.dart';
 import 'starred_messages_screen.dart';
 import '../services/starred_service.dart';
 
-// One row in the settings list
 class SettingsItem {
   final IconData icon;
   final String title;
@@ -28,8 +27,6 @@ class SettingsItem {
   const SettingsItem(this.icon, this.title, this.subtitle, {this.id = ''});
 }
 
-// The provider is created here, inside the screen, so it stops when the
-// screen closes and never shows an old account's data after a new login.
 class SettingsScreen extends StatelessWidget {
   final String email;
 
@@ -54,14 +51,12 @@ class _SettingsView extends StatefulWidget {
 }
 
 class _SettingsViewState extends State<_SettingsView> {
-  // only the search box of this screen lives here (pure UI state)
   final searchController = TextEditingController();
   String searchText = '';
 
   @override
   void initState() {
     super.initState();
-    // the provider tells the screen when the picture was saved
     context.read<AccountProvider>().onPhotoUpdated = () {
       if (mounted) _showMessage(context.l10n.profilePhotoUpdated);
     };
@@ -80,13 +75,11 @@ class _SettingsViewState extends State<_SettingsView> {
     );
   }
 
-  // the camera button: the provider does the work, we only show the result
   Future<void> _changePhoto() async {
     final error = await context.read<AccountProvider>().changePhoto();
     if (error != null) _showMessage(error);
   }
 
-  // open the Profile screen (tap on the header)
   void _openProfile() {
     Navigator.push(
       context,
@@ -96,13 +89,11 @@ class _SettingsViewState extends State<_SettingsView> {
     );
   }
 
-  // all starred messages (individual and group chats)
   void _openStarred() {
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => StarredMessagesScreen(
-          // tapping a message opens its chat, scrolled to that message
           onOpen: (ctx, s) => _openChatAt(ctx, s),
         ),
       ),
@@ -126,7 +117,6 @@ class _SettingsViewState extends State<_SettingsView> {
     );
   }
 
-  // open the list of app languages
   void _openLanguage() {
     Navigator.push(
       context,
@@ -134,7 +124,6 @@ class _SettingsViewState extends State<_SettingsView> {
     );
   }
 
-  // share the app download link (the phone's normal share sheet)
   Future<void> _shareApp() async {
     final l = context.l10n;
     try {
@@ -147,7 +136,6 @@ class _SettingsViewState extends State<_SettingsView> {
     }
   }
 
-  // the action of a row (null = the row does nothing yet)
   VoidCallback? _actionFor(SettingsItem item) {
     if (item.id == 'language') return _openLanguage;
     if (item.id == 'theme') return _chooseTheme;
@@ -156,8 +144,6 @@ class _SettingsViewState extends State<_SettingsView> {
     return null;
   }
 
-  // ---------- THEME ----------
-  // the name shown under the "Theme" row and in the dialog
   String _themeName(ThemeMode mode) {
     final l = context.l10n;
     if (mode == ThemeMode.light) return l.themeLight;
@@ -165,7 +151,6 @@ class _SettingsViewState extends State<_SettingsView> {
     return l.systemDefault;
   }
 
-  // the dialog with 3 options; the tick shows the one in use
   Future<void> _chooseTheme() async {
     final l = context.l10n;
     final p = context.palette;
@@ -222,12 +207,10 @@ class _SettingsViewState extends State<_SettingsView> {
       },
     );
 
-    // null = the user closed the dialog without choosing
     if (chosen == null) return;
     await themeProvider.setMode(chosen);
   }
 
-  // ---------- LOGOUT ----------
   Future<void> _confirmLogout() async {
     final l = context.l10n;
     final p = context.palette;
@@ -273,14 +256,11 @@ class _SettingsViewState extends State<_SettingsView> {
 
     if (shouldLogout != true || !mounted) return;
 
-    // stop syncing this account's starred messages
     StarredService.stopSync();
 
-    // push token removed + signed out (the provider does both, in order)
     await context.read<AccountProvider>().logout();
     if (!mounted) return;
 
-    // go to the Login page and remove all old pages
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (context) => const LoginScreen()),
@@ -288,7 +268,6 @@ class _SettingsViewState extends State<_SettingsView> {
     );
   }
 
-  // ---------- SMALL UI PIECES ----------
   Widget _initialAvatar(String displayName) {
     return Center(
       child: Text(
@@ -302,7 +281,6 @@ class _SettingsViewState extends State<_SettingsView> {
     );
   }
 
-  // the shared picture, then my phone's copy, then the first letter
   Widget _buildProfileAvatar(AccountProvider account) {
     final name = account.displayName;
 
@@ -338,7 +316,6 @@ class _SettingsViewState extends State<_SettingsView> {
     return localOrInitial();
   }
 
-  // One card with rounded corners and a soft shadow
   Widget whiteCard({required Widget child}) {
     final p = context.palette;
     return Container(
@@ -357,8 +334,6 @@ class _SettingsViewState extends State<_SettingsView> {
     );
   }
 
-  // One settings row: soft green icon box, title, subtitle
-  // (onTap is optional: rows without an action do nothing, as before)
   Widget settingsRow(SettingsItem item, {VoidCallback? onTap}) {
     final p = context.palette;
     return ListTile(
@@ -393,22 +368,18 @@ class _SettingsViewState extends State<_SettingsView> {
     final l = context.l10n;
     final p = context.palette;
 
-    // rebuilds whenever the provider changes (name, picture, uploading...)
     final account = context.watch<AccountProvider>();
 
-    // rebuilds when the app language changes
     final language = context.watch<LocaleProvider>();
     final languageName = language.isSystemDefault
         ? l.systemDefault
         : (LocaleProvider.nativeNames[language.locale!.languageCode] ?? '');
 
-    // rebuilds when the theme changes
     final themeMode = context.watch<ThemeProvider>().mode;
 
     final displayName = account.displayName;
     final fullPhone = account.fullPhone;
 
-    // the rows of the list, in the language in use
     final items = <SettingsItem>[
       SettingsItem(
         AppIcons.settingsAccount,
@@ -466,7 +437,6 @@ class _SettingsViewState extends State<_SettingsView> {
       ),
     ];
 
-    // keep only the rows that match the search text
     final shownItems = items
         .where((i) => i.title.toLowerCase().contains(searchText.toLowerCase()))
         .toList();
@@ -476,7 +446,6 @@ class _SettingsViewState extends State<_SettingsView> {
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
-          // ---------- GREEN HEADER: back arrow, picture, name, phone, email ----------
           Container(
             decoration: const BoxDecoration(
               gradient: LinearGradient(
@@ -501,7 +470,6 @@ class _SettingsViewState extends State<_SettingsView> {
                     ),
                   ),
 
-                  // BIG ROUND PICTURE with a white ring and a gold camera button
                   Stack(
                     children: [
                       GestureDetector(
@@ -554,7 +522,6 @@ class _SettingsViewState extends State<_SettingsView> {
                   ),
                   const SizedBox(height: 14),
 
-                  // NAME, PHONE and EMAIL (tap = open the Profile screen)
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: _openProfile,
@@ -599,7 +566,6 @@ class _SettingsViewState extends State<_SettingsView> {
             ),
           ),
 
-          // ---------- BELOW THE HEADER ----------
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
             child: Column(
@@ -644,7 +610,6 @@ class _SettingsViewState extends State<_SettingsView> {
                 ),
                 const SizedBox(height: 20),
 
-                // ADD NEW CONTACT (same shared code as the Home screen)
                 whiteCard(
                   child: settingsRow(
                     SettingsItem(
@@ -657,7 +622,6 @@ class _SettingsViewState extends State<_SettingsView> {
                 ),
                 const SizedBox(height: 20),
 
-                // SETTINGS ROWS (inside one card)
                 if (shownItems.isEmpty)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 24),
@@ -692,7 +656,6 @@ class _SettingsViewState extends State<_SettingsView> {
                   ),
                 const SizedBox(height: 20),
 
-                // LOG OUT (always the last card)
                 whiteCard(
                   child: ListTile(
                     contentPadding: const EdgeInsets.symmetric(

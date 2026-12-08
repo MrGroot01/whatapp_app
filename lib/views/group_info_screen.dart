@@ -44,7 +44,6 @@ class _GroupInfoViewState extends State<_GroupInfoView> {
   void initState() {
     super.initState();
 
-    // the provider tells the screen when it must close
     final provider = context.read<GroupInfoProvider>();
     provider.onGroupGone = _closeIfNeeded;
     provider.onExited = () {
@@ -52,7 +51,6 @@ class _GroupInfoViewState extends State<_GroupInfoView> {
     };
   }
 
-  // the group was deleted, or I was removed from it
   void _closeIfNeeded() {
     if (!mounted) return;
     if (ModalRoute.of(context)?.isCurrent == true) {
@@ -110,8 +108,6 @@ class _GroupInfoViewState extends State<_GroupInfoView> {
     );
   }
 
-  // ---------- ADMIN ACTIONS ----------
-  // each action: ask the user (dialog / picker), then the provider does it
   Future<void> _rename() async {
     final l = context.l10n;
     final p = context.palette;
@@ -217,12 +213,10 @@ class _GroupInfoViewState extends State<_GroupInfoView> {
     );
     if (ok != true) return;
 
-    // on success the provider calls onExited and the screen closes
     final error = await provider.exitGroup();
     if (error != null) _snack(error);
   }
 
-  // ---------- DISAPPEARING MESSAGES ----------
   Future<void> _setDisappear(int ms) async {
     final error = await context.read<GroupInfoProvider>().setDisappear(ms);
     if (error != null) _snack(error);
@@ -291,7 +285,6 @@ class _GroupInfoViewState extends State<_GroupInfoView> {
     );
   }
 
-  // ---------- UI PIECES ----------
   Widget _tile({
     required IconData icon,
     required String title,
@@ -409,7 +402,6 @@ class _GroupInfoViewState extends State<_GroupInfoView> {
     final l = context.l10n;
     final p = context.palette;
 
-    // rebuilds whenever the provider changes (group, names, busy...)
     final info = context.watch<GroupInfoProvider>();
 
     final g = info.group;

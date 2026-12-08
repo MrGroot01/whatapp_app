@@ -12,14 +12,13 @@ class GroupChatProvider extends ChangeNotifier {
   final String groupId;
   final String myUid;
 
-  // the screen sets this: "I am no longer in this group"
   void Function()? onLeft;
 
   StreamSubscription<DatabaseEvent>? _subscription;
   String _groupName = '';
   List<String> _memberIds = [];
   Set<String> _adminIds = {};
-  final Map<String, String> _memberNames = {}; // account id -> name to show
+  final Map<String, String> _memberNames = {};
   final Set<String> _resolving = {};
   bool _left = false;
   bool _disposed = false;

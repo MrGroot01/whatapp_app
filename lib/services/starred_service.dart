@@ -9,19 +9,11 @@ import '../models/starred_message.dart';
 import 'database_helper.dart';
 import 'message_sync_service.dart';
 
-// Starred messages: private to each user.
-//   SQLite   -> table starred_messages (works offline, read first)
-//   Firebase -> users/{uid}/starred/{chatId}/{messageId}
-// The message in chats/... is never changed.
-//
-// When the original message is deleted, the star is kept for
-// StarredMessage.holdDays days and then removed automatically.
 class StarredService {
   StarredService._();
 
   static const int _dayMs = 24 * 60 * 60 * 1000;
 
-  // goes up by one every time the starred list changes
   static final ValueNotifier<int> version = ValueNotifier<int>(0);
 
   static StreamSubscription<DatabaseEvent>? _sub;
@@ -34,8 +26,6 @@ class StarredService {
 
   static void _bump() => version.value++;
 
-  // ---------- READ (SQLite) ----------
-  // chatId = null -> every chat; otherwise only that chat. Newest star first.
   static Future<List<StarredMessage>> load(
       String owner, {
         String? chatId,
@@ -52,9 +42,6 @@ class StarredService {
     return rows.map(StarredMessage.fromDb).toList();
   }
 
-  // ---------- STAR ----------
-  // SQLite first (instant, offline). Firebase is not awaited: with the
-  // offline copy on, it saves when the internet comes back.
   static Future<void> star(StarredMessage s) async {
     final db = await DatabaseHelper.getDatabase();
 
@@ -76,7 +63,6 @@ class StarredService {
     );
   }
 
-  // ---------- UNSTAR (manual delete, at once) ----------
   static Future<void> unstar(
       String owner,
       String chatId,
@@ -100,10 +86,6 @@ class StarredService {
     );
   }
 
-  // ---------- ORIGINAL DELETED: 30-DAY HOLD ----------
-  // Compares the stars of one chat with the messages that exist now.
-  //   a star whose message is gone  -> the 30 days start
-  //   a star whose message is back  -> the 30 days stop
   static Future<void> reconcileChat({
     required String owner,
     required String chatId,
@@ -163,7 +145,6 @@ class StarredService {
     );
   }
 
-  // Removes the stars whose 30 days are over.
   static Future<void> purgeExpired(String owner) async {
     final db = await DatabaseHelper.getDatabase();
 
@@ -200,8 +181,6 @@ class StarredService {
     _bump();
   }
 
-  // ---------- SYNC (Firebase -> SQLite) ----------
-  // Safe to call many times. It restarts only when the account changes.
   static void startSync() {
     final uid = _uid;
     if (uid == null) return;
@@ -214,7 +193,6 @@ class StarredService {
           (event) => _applySnapshot(uid, event.snapshot.value),
       onError: (Object e) {
         debugPrint('Starred sync error: $e');
-        // a failed listener is dead: let startSync make a new one
         _sub?.cancel();
         _sub = null;
         _syncUid = '';
@@ -248,8 +226,6 @@ class StarredService {
       });
     }
 
-    // An empty answer while we are not really online may only mean
-    // "nothing saved on this phone yet". Do not erase the local stars then.
     if (list.isEmpty &&
         MessageSyncService.connection.value != ConnState.online) {
       return;

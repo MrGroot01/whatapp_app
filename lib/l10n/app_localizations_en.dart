@@ -839,18 +839,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not change the setting. Check your internet.';
 
   @override
-  String get notificationSettingsMsg => 'Notification settings';
+  String get notificationSettingsMsg => 'Notification settings coming soon';
 
   @override
-  String get mediaVisibilitySettingsMsg => 'Media visibility settings';
+  String get mediaVisibilitySettingsMsg =>
+      'Media visibility settings coming soon';
 
   @override
   String get encryptionMsg =>
-      'This app does not currently implement end-to-end encryption.';
+      'This app does not currently implement end-to-end encryption.It will coming soon';
 
   @override
   String get blockingNotImplemented =>
-      'Contact blocking is not implemented yet.';
+      'Contact blocking is not implemented yet.It will coming soon';
 
   @override
   String get calling => 'Calling...';
@@ -1697,4 +1698,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get couldNotShareApp => 'Could not share the app. Please try again.';
+
+  @override
+  String get exportChat => 'Export chat';
+
+  @override
+  String get exportDateRange => 'Date range';
+
+  @override
+  String get exportAllMessages => 'All messages';
+
+  @override
+  String get exportCustomRange => 'Custom date range';
+
+  @override
+  String get exportFrom => 'From';
+
+  @override
+  String get exportTo => 'To';
+
+  @override
+  String get exportMedia => 'Media';
+
+  @override
+  String get exportWithoutMedia => 'Without media';
+
+  @override
+  String get exportIncludeMedia => 'Include media';
+
+  @override
+  String get exportButton => 'Export';
+
+  @override
+  String get exportNoMessages => 'No messages in this date range';
+
+  @override
+  String get exportCreating => 'Creating PDF...';
+
+  @override
+  String get exportFailed => 'Could not create the PDF';
 }

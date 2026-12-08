@@ -9,27 +9,22 @@ class MemberPickerProvider extends ChangeNotifier {
     _load();
   }
 
-  // people who are already in the group (add-members mode)
   final Set<String> _excludeIds;
 
   List<PickedContact> _all = [];
-  // the ticked people, in the order they were ticked
   final Map<String, PickedContact> _selected = {};
   bool _loading = true;
   String _query = '';
   bool _disposed = false;
 
-  // ---------- WHAT THE SCREEN READS ----------
   bool get loading => _loading;
   int get allCount => _all.length;
 
-  // the ticked people, in the order they were ticked
   List<PickedContact> get selected => _selected.values.toList();
   int get selectedCount => _selected.length;
 
   bool isSelected(String id) => _selected.containsKey(id);
 
-  // the contacts that match the search
   List<PickedContact> get shown {
     final q = _query.trim().toLowerCase();
     return _all.where((c) {
@@ -53,8 +48,6 @@ class MemberPickerProvider extends ChangeNotifier {
     return list;
   }
 
-  // ---------- LOAD ----------
-  // the saved contacts are kept on the phone too, so this also works offline
   Future<void> _load() async {
     final uid = FirebaseAuth.instance.currentUser?.uid ?? '';
     final list = <PickedContact>[];
@@ -87,8 +80,6 @@ class MemberPickerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ---------- ACTIONS ----------
-  // tick or untick a person
   void toggle(PickedContact c) {
     if (_selected.containsKey(c.id)) {
       _selected.remove(c.id);

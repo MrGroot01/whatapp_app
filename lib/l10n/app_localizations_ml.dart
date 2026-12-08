@@ -1710,4 +1710,43 @@ class AppLocalizationsMl extends AppLocalizations {
   @override
   String get couldNotShareApp =>
       'ആപ്പ് ഷെയർ ചെയ്യാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.';
+
+  @override
+  String get exportChat => 'ചാറ്റ് എക്സ്പോർട്ട് ചെയ്യുക';
+
+  @override
+  String get exportDateRange => 'തീയതി പരിധി';
+
+  @override
+  String get exportAllMessages => 'എല്ലാ സന്ദേശങ്ങളും';
+
+  @override
+  String get exportCustomRange => 'ഇഷ്ടാനുസൃത തീയതി പരിധി';
+
+  @override
+  String get exportFrom => 'മുതൽ';
+
+  @override
+  String get exportTo => 'വരെ';
+
+  @override
+  String get exportMedia => 'മീഡിയ';
+
+  @override
+  String get exportWithoutMedia => 'മീഡിയ ഇല്ലാതെ';
+
+  @override
+  String get exportIncludeMedia => 'മീഡിയ ഉൾപ്പെടെ';
+
+  @override
+  String get exportButton => 'എക്സ്പോർട്ട്';
+
+  @override
+  String get exportNoMessages => 'ഈ തീയതി പരിധിയിൽ സന്ദേശങ്ങളില്ല';
+
+  @override
+  String get exportCreating => 'PDF തയ്യാറാക്കുന്നു...';
+
+  @override
+  String get exportFailed => 'PDF ഉണ്ടാക്കാൻ കഴിഞ്ഞില്ല';
 }

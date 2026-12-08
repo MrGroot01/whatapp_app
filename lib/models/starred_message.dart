@@ -1,33 +1,26 @@
 import 'message.dart';
 
-// One starred message, saved privately for one user.
-// It keeps a small copy of the message (no image data) plus what is
-// needed to show the chat name and open the chat later.
 class StarredMessage {
-  // how long a star is kept after its original message was deleted
   static const int holdDays = 30;
 
   final String ownerUid;
-  final String chatId; // Firebase chat id (sorted uids, or the group id)
+  final String chatId;
   final String messageId;
 
-  // what ChatScreen needs to open this chat
   final String chatKey;
   final bool isGroup;
   final String chatName;
-  final int chatColor; // Color as an int
+  final int chatColor;
   final String phone;
   final String countryCode;
 
-  // the message itself
   final String senderId;
-  final String senderName; // name to show when the sender is not me
-  final String type; // text, image, file, contact
-  final String text; // text, image caption, file name or contact name
-  final int timeMs; // when the message was sent
-  final int starredAtMs; // when I starred it
+  final String senderName;
+  final String type;
+  final String text;
+  final int timeMs;
+  final int starredAtMs;
 
-  // when the original message was found deleted (0 = it still exists)
   final int originalDeletedAtMs;
 
   const StarredMessage({
@@ -53,7 +46,6 @@ class StarredMessage {
 
   bool get originalDeleted => originalDeletedAtMs > 0;
 
-  // days left before this star is removed (1 to 30)
   int get daysLeft {
     const dayMs = 24 * 60 * 60 * 1000;
     final endMs = originalDeletedAtMs + holdDays * dayMs;
@@ -62,7 +54,6 @@ class StarredMessage {
     return days < 1 ? 1 : (days > holdDays ? holdDays : days);
   }
 
-  // the text that is saved for each kind of message
   static String previewOf(Message m) {
     String t;
     if (m.type == 'file') {
@@ -70,7 +61,7 @@ class StarredMessage {
     } else if (m.type == 'contact') {
       t = m.contactName;
     } else {
-      t = m.text; // text, or an image caption
+      t = m.text;
     }
     return t.length > 300 ? t.substring(0, 300) : t;
   }
@@ -106,7 +97,6 @@ class StarredMessage {
     );
   }
 
-  // ---------- Firebase (chatId and messageId are in the path) ----------
   Map<String, Object?> toFirebase() => {
     'chatKey': chatKey,
     'isGroup': isGroup,
@@ -150,7 +140,6 @@ class StarredMessage {
     );
   }
 
-  // ---------- SQLite ----------
   Map<String, Object?> toDb() => {
     'owner': ownerUid,
     'chat_id': chatId,

@@ -5,12 +5,11 @@ import 'package:speech_to_text/speech_recognition_error.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 
-// One language the mic can listen to.
 class VoiceLanguage {
   final String id;
-  final String name; // shown in English
-  final String nativeName; // shown in its own script
-  final String short; // two letters for the small chip
+  final String name;
+  final String nativeName;
+  final String short;
 
   const VoiceLanguage({
     required this.id,
@@ -21,7 +20,6 @@ class VoiceLanguage {
 }
 
 class VoiceInputProvider extends ChangeNotifier {
-  // the languages the user can choose from
   static const List<VoiceLanguage> languages = [
     VoiceLanguage(
       id: 'en_IN',
@@ -43,8 +41,6 @@ class VoiceInputProvider extends ChangeNotifier {
     ),
   ];
 
-  // the last chosen language is remembered while the app is open,
-  // so opening another chat keeps it
   static String _lastLocale = 'en_IN';
 
   final stt.SpeechToText _speech = stt.SpeechToText();
@@ -53,11 +49,10 @@ class VoiceInputProvider extends ChangeNotifier {
   bool _heardWords = false;
   bool _disposed = false;
   String _localeId = _lastLocale;
-  String _textBeforeMic = ''; // what was typed before pressing the mic
+  String _textBeforeMic = '';
 
-  // the screen sets these two
-  void Function(String text)? onText; // put this text in the message box
-  void Function(String message)? onMessage; // show this message (snack bar)
+  void Function(String text)? onText;
+  void Function(String message)? onMessage;
 
   bool get listening => _listening;
   String get localeId => _localeId;
@@ -67,7 +62,6 @@ class VoiceInputProvider extends ChangeNotifier {
     orElse: () => languages.first,
   );
 
-  // ---------- CHOOSE THE LANGUAGE ----------
   Future<void> changeLanguage(String id, String currentText) async {
     if (id == _localeId) return;
 
@@ -114,7 +108,6 @@ class VoiceInputProvider extends ChangeNotifier {
 
     if (e.errorMsg == 'error_speech_timeout' ||
         e.errorMsg == 'error_no_match') {
-      // only complain if nothing was heard
       if (!_heardWords) {
         onMessage?.call(l.voiceNoSpeech(language.name));
       }
@@ -132,7 +125,6 @@ class VoiceInputProvider extends ChangeNotifier {
   }
 
   void _onResult(SpeechRecognitionResult result) {
-    // a late result after the chat was closed must not touch the screen
     if (_disposed) return;
 
     final words = result.recognizedWords.trim();
@@ -143,7 +135,6 @@ class VoiceInputProvider extends ChangeNotifier {
     onText?.call(full);
   }
 
-  // tap the mic: start listening. currentText = what is already typed.
   Future<void> start(String currentText) async {
     final ok = await _init();
     if (!ok) {
@@ -170,7 +161,6 @@ class VoiceInputProvider extends ChangeNotifier {
     );
   }
 
-  // stop: keep the text in the box so you can edit it or send it
   Future<void> stop() async {
     if (!_listening) return;
     await _speech.stop();
@@ -179,7 +169,6 @@ class VoiceInputProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // cancel: throw away what was heard
   Future<void> cancel() async {
     await _speech.cancel();
     if (_disposed) return;
@@ -191,7 +180,6 @@ class VoiceInputProvider extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    // the screen is closing: nothing may be typed or shown any more
     onText = null;
     onMessage = null;
     _speech.cancel();

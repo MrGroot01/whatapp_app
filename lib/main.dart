@@ -28,7 +28,6 @@ Future<void> main() async {
       );
     }
   } on FirebaseException catch (e) {
-    // Ignore a duplicate default app; report other Firebase startup errors.
     if (e.code != 'duplicate-app') {
       debugPrint('Firebase start failed: ${e.code} ${e.message}');
       startupError = '[${e.code}] ${e.message}';
@@ -39,7 +38,6 @@ Future<void> main() async {
     startupError = e.toString();
   }
 
-  // Keep a copy of the database on the phone for offline access.
   if (startupError == null) {
     try {
       FirebaseDatabase.instance.setPersistenceEnabled(true);
@@ -57,13 +55,9 @@ Future<void> main() async {
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
   }
 
-  // the saved language is read BEFORE the first screen, so the app opens
-  // in the language the user chose last time
   final localeProvider = LocaleProvider();
   await localeProvider.load();
 
-  // the saved theme is read BEFORE the first screen too, so the app opens
-  // in the theme the user chose last time (no white flash in dark mode)
   final themeProvider = ThemeProvider();
   await themeProvider.load();
 
@@ -93,22 +87,18 @@ class _MyAppState extends State<MyApp> {
   void initState() {
     super.initState();
 
-    // Initialize FCM after the first frame.
-    // FcmService.init() checks for a signed-in user.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (widget.startupError == null) {
         FcmService.init();
-        PushService.init(); // shows pushes and opens the chat on tap
+        PushService.init();
       }
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    // when the language changes, this rebuilds the whole app at once
     final locale = context.watch<LocaleProvider>().locale;
 
-    // same for the theme: light / dark / follow the phone
     final themeMode = context.watch<ThemeProvider>().mode;
 
     return MaterialApp(
@@ -116,11 +106,9 @@ class _MyAppState extends State<MyApp> {
       debugShowCheckedModeBanner: false,
       onGenerateTitle: (_) => AppStrings.appName,
 
-      // ---------- LANGUAGE ----------
-      locale: locale, // null = follow the phone
+      locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      // a phone language we do not support falls back to English
       localeResolutionCallback: (deviceLocale, supported) {
         if (deviceLocale != null) {
           for (final l in supported) {
@@ -130,10 +118,9 @@ class _MyAppState extends State<MyApp> {
         return const Locale('en');
       },
 
-      // ---------- THEME ----------
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
-      themeMode: themeMode, // ThemeMode.system = follow the phone
+      themeMode: themeMode,
 
       home: widget.startupError == null
           ? const SplashScreen()

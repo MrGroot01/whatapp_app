@@ -12,21 +12,15 @@ class NotificationService {
   FlutterLocalNotificationsPlugin();
   static bool _ready = false;
 
-  // give this key to MaterialApp so a notification tap can open a screen
   static final GlobalKey<NavigatorState> navigatorKey =
   GlobalKey<NavigatorState>();
 
-  // called with the notification's payload when the user taps it
-  // (task reminders and other notifications)
   static void Function(String payload)? onNotificationTap;
 
-  // called when the user taps a CHAT notification (payload starts with "chat|")
   static void Function(String payload)? onChatNotificationTap;
 
-  // set when the app was started (from closed) by tapping a notification
   static String? launchPayload;
 
-  // task reminders (the channel texts follow the language in use)
   static AndroidNotificationDetails get _androidDetails {
     final l = AppText.l;
     return AndroidNotificationDetails(
@@ -38,8 +32,6 @@ class NotificationService {
     );
   }
 
-  // the same message always gets the same number, in every part of the app,
-  // so a message never shows two notifications
   static int idFor(String chatId, String messageId) {
     var h = 0x811c9dc5; // FNV-1a
     for (final unit in '$chatId/$messageId'.codeUnits) {
@@ -66,7 +58,6 @@ class NotificationService {
     onNotificationTap?.call(payload);
   }
 
-  // call once when the app starts
 
   static Future<void> init() async {
     if (_ready) return;
@@ -79,7 +70,6 @@ class NotificationService {
         onDidReceiveNotificationResponse: _onResponse,
       );
 
-      // was the app opened by tapping a notification?
       final launch = await _plugin.getNotificationAppLaunchDetails();
       if (launch != null && launch.didNotificationLaunchApp) {
         launchPayload = launch.notificationResponse?.payload;
@@ -102,8 +92,6 @@ class NotificationService {
     }
   }
 
-  // Used when a push arrives while the app is closed (background isolate):
-  // no permission question, no screen needed.
   static Future<void> initQuiet() async {
     if (_ready) return;
 
@@ -119,7 +107,6 @@ class NotificationService {
   }
 
 
-  // returns true if the reminder was scheduled
   static Future<bool> schedule({
     required int id,
     required String title,
@@ -129,7 +116,6 @@ class NotificationService {
     if (!_ready) await init();
     if (!_ready) return false;
 
-    // a reminder in the past cannot be scheduled
     if (!when.isAfter(DateTime.now())) return false;
 
     try {
@@ -141,7 +127,6 @@ class NotificationService {
         notificationDetails: NotificationDetails(
           android: _androidDetails,
         ),
-        // "inexact" needs no special permission; it can be a few minutes late
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       );
       return true;
@@ -160,7 +145,6 @@ class NotificationService {
     }
   }
 
-  // a new message from another person: shown at once, tap opens the chat
   static Future<void> showIncomingMessage({
     required int id,
     required String title,
@@ -186,7 +170,6 @@ class NotificationService {
             importance: Importance.high,
             priority: Priority.high,
             icon: '@mipmap/ic_launcher',
-            // the same message shown twice replaces itself without a new sound
             onlyAlertOnce: true,
           ),
           iOS: const DarwinNotificationDetails(),

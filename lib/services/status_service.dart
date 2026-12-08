@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 
 import '../core/app_text.dart';
 import 'message_sync_service.dart';
-// a contact whose status we want to watch (built in home_screen.dart)
 class StatusContact {
   final String id;
   final String name;
@@ -21,7 +20,6 @@ class StatusContact {
   });
 }
 
-// one person who has seen a status
 class StatusViewer {
   final String uid;
   final String name;
@@ -30,11 +28,10 @@ class StatusViewer {
   const StatusViewer({required this.uid, required this.name, required this.at});
 }
 
-// one status update (a text card or a photo)
 class StatusItem {
   final String id;
   final String ownerUid;
-  final String type; // 'text' or 'image'
+  final String type;
   final String text;
   final String caption;
   final int bgColor;
@@ -106,7 +103,6 @@ class StatusService {
 
   static const int _maxImageChars = 1200000;
 
-  // background colours for text statuses
   static const List<Color> backgrounds = [
     Color(0xFF0B6B57),
     Color(0xFF3F51B5),
@@ -129,10 +125,8 @@ class StatusService {
         : (u?.email ?? AppText.l.someone);
   }
 
-  // Firebase server time (the phone clock, corrected)
   static int nowMs() => MessageSyncService.nowMs();
 
-  // only the statuses that have not expired yet
   static List<StatusItem> active(List<StatusItem> list) {
     final now = nowMs();
     return list.where((i) => i.expiresAt > now).toList();
@@ -151,7 +145,6 @@ class StatusService {
     return list;
   }
 
-  // live list of one person's statuses (expired ones are filtered by the UI)
   static Stream<List<StatusItem>> watch(String ownerUid) {
     return _db
         .ref('statuses/$ownerUid')
@@ -159,7 +152,6 @@ class StatusService {
         .map((event) => _parse(ownerUid, event.snapshot.value));
   }
 
-  // ---------- POST ----------
   static Future<void> postText(String text, int bgColor) async {
     final uid = myUid;
     if (uid.isEmpty) throw Exception(AppText.l.pleaseLogInAgain);
@@ -188,8 +180,6 @@ class StatusService {
     final id = ref.key!;
     final now = nowMs();
 
-    // the photo first, then the status card that points to it,
-    // so nobody sees a status whose photo is missing
     await _db
         .ref('statusMedia/$uid/$id')
         .set(encoded)
@@ -206,7 +196,6 @@ class StatusService {
     await ref.set(data).timeout(const Duration(seconds: 15));
   }
 
-  // ---------- READ A PHOTO ----------
   static Future<String?> loadImage(String ownerUid, String statusId) async {
     try {
       final snap = await _db
@@ -221,7 +210,6 @@ class StatusService {
     }
   }
 
-  // ---------- SEEN ----------
   static Future<void> markSeen(String ownerUid, String statusId) async {
     final me = myUid;
     if (me.isEmpty || me == ownerUid) return;
@@ -231,12 +219,10 @@ class StatusService {
         'name': myName,
       });
     } catch (e) {
-      // already marked, or the status was just removed: nothing to do
       debugPrint('markSeen: $e');
     }
   }
 
-  // ---------- DELETE / CLEAN UP ----------
   static Future<void> delete(String statusId) async {
     final uid = myUid;
     if (uid.isEmpty) return;
@@ -248,7 +234,6 @@ class StatusService {
     }
   }
 
-  // removes MY statuses that have expired (so the database stays small)
   static Future<void> cleanupMine() async {
     final uid = myUid;
     if (uid.isEmpty) return;
@@ -264,7 +249,6 @@ class StatusService {
     }
   }
 
-  // ---------- TEXT HELPERS ----------
   static String timeAgo(int ms) {
     final l = AppText.l;
     final minutes = (nowMs() - ms) ~/ 60000;

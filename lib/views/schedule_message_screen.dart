@@ -10,7 +10,6 @@ import '../core/app_icons.dart';
 import '../core/app_theme.dart';
 import '../providers/composer_provider.dart';
 
-// what the screen gives back when the user taps Schedule
 class ScheduleResult {
   final String text;
   final File? imageFile;

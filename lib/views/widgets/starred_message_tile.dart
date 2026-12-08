@@ -7,17 +7,12 @@ import '../../core/app_localization.dart';
 import '../../core/app_theme.dart';
 import '../../models/starred_message.dart';
 
-// One row of the Starred Messages list:
-// chat or group name, who wrote it, the message, the date, and unstar.
-// In selection mode the gold star becomes a tick circle.
 class StarredMessageTile extends StatelessWidget {
   final StarredMessage message;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
   final VoidCallback onUnstar;
 
-  // selecting = the list is in selection mode (some rows are ticked)
-  // selected  = this row is ticked
   final bool selecting;
   final bool selected;
 
@@ -43,7 +38,6 @@ class StarredMessageTile extends StatelessWidget {
     }
   }
 
-  // who wrote the message
   String _sender(BuildContext context) {
     final l = context.l10n;
     if (message.isMe) return l.you;
@@ -51,7 +45,6 @@ class StarredMessageTile extends StatelessWidget {
     return message.isGroup ? l.member : message.chatName;
   }
 
-  // the small icon for each kind of message
   IconData? _typeIcon() {
     switch (message.type) {
       case 'image':
@@ -109,7 +102,6 @@ class StarredMessageTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // chat / group name + date
                     Row(
                       children: [
                         Expanded(
@@ -135,7 +127,6 @@ class StarredMessageTile extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 2),
-                    // who wrote it
                     Text(
                       _sender(context),
                       maxLines: 1,
@@ -147,7 +138,6 @@ class StarredMessageTile extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    // the original was deleted: how long this star stays
                     if (message.originalDeleted) ...[
                       Text(
                         context.l10n.originalDeletedDaysLeft(message.daysLeft),
@@ -159,7 +149,6 @@ class StarredMessageTile extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                     ],
-                    // the message
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -187,7 +176,6 @@ class StarredMessageTile extends StatelessWidget {
                   ],
                 ),
               ),
-              // selection mode: a tick circle. Otherwise: unstar button.
               SizedBox(
                 width: 48,
                 height: 48,

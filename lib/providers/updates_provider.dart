@@ -10,10 +10,8 @@ class UpdatesProvider extends ChangeNotifier {
     _start();
   }
 
-  // my contacts (Home gives a new list when it changes)
   List<StatusContact> _contacts;
 
-  // contact id -> that person's statuses (one live listener per contact)
   final Map<String, StreamSubscription<List<StatusItem>>> _subs = {};
   final Map<String, List<StatusItem>> _items = {};
 
@@ -22,25 +20,19 @@ class UpdatesProvider extends ChangeNotifier {
   Timer? _tick;
   bool _disposed = false;
 
-  // ---------- WHAT THE SCREEN READS ----------
-  // my own statuses that have not expired
   List<StatusItem> get mine => StatusService.active(_mine);
 
-  // contacts with a status I have not seen, newest first
   List<StatusEntry> get recent =>
       _entries().where((e) => e.unseen > 0).toList();
 
-  // contacts whose statuses I have all seen, newest first
   List<StatusEntry> get viewed =>
       _entries().where((e) => e.unseen == 0).toList();
 
-  // the viewer starts at the first status I have not seen
   int firstUnseenIndex(List<StatusItem> items) {
     final index = items.indexWhere((i) => !i.seenBy(StatusService.myUid));
     return index < 0 ? 0 : index;
   }
 
-  // ---------- START ----------
   void _start() {
     final me = StatusService.myUid;
     if (me.isNotEmpty) {
@@ -56,7 +48,6 @@ class UpdatesProvider extends ChangeNotifier {
     _syncSubscriptions();
     StatusService.cleanupMine();
 
-    // every 20 seconds: hide expired statuses and clean up my old ones
     _tick = Timer.periodic(const Duration(seconds: 20), (_) {
       if (_disposed) return;
       _safeNotify();
@@ -64,16 +55,12 @@ class UpdatesProvider extends ChangeNotifier {
     });
   }
 
-  // ---------- CONTACTS ----------
-  // Home calls this every time it redraws, so it must be cheap:
-  // nothing happens unless the list really changed.
   void setContacts(List<StatusContact> contacts) {
     if (_sameContacts(_contacts, contacts)) return;
 
     _contacts = contacts;
     _syncSubscriptions();
 
-    // we are inside a build when Home calls this: notify a moment later
     scheduleMicrotask(_safeNotify);
   }
 
@@ -89,11 +76,9 @@ class UpdatesProvider extends ChangeNotifier {
     return true;
   }
 
-  // watch the statuses of every contact in my list
   void _syncSubscriptions() {
     final ids = _contacts.map((c) => c.id).toSet();
 
-    // stop watching contacts that are gone
     for (final id in _subs.keys.toList()) {
       if (!ids.contains(id)) {
         _subs.remove(id)?.cancel();
@@ -101,7 +86,6 @@ class UpdatesProvider extends ChangeNotifier {
       }
     }
 
-    // start watching new contacts
     for (final id in ids) {
       if (_subs.containsKey(id)) continue;
       _subs[id] = StatusService.watch(id).listen(
@@ -114,7 +98,6 @@ class UpdatesProvider extends ChangeNotifier {
     }
   }
 
-  // the contacts that have at least one active status, newest first
   List<StatusEntry> _entries() {
     final list = <StatusEntry>[];
     for (final c in _contacts) {
@@ -126,10 +109,8 @@ class UpdatesProvider extends ChangeNotifier {
     return list;
   }
 
-  // the screen calls this when the viewer closes (the "seen" marks changed)
   void refresh() => _safeNotify();
 
-  // ---------- HELPERS ----------
   void _safeNotify() {
     if (!_disposed) notifyListeners();
   }

@@ -24,15 +24,15 @@ import '../providers/profile_provider.dart';
 import '../services/push_service.dart';
 import '../providers/search_provider.dart';
 import '../services/session_helper.dart';
-import '../services/status_service.dart'; // StatusContact
+import '../services/status_service.dart';
 import '../services/task_service.dart';
-import 'add_contact_action.dart'; // shared "New contact" code (also used by Settings)
+import 'add_contact_action.dart';
 import 'chat_screen.dart';
 import 'archived_chats_screen.dart';
 import 'group_member_picker.dart';
 import 'my_tasks_screen.dart';
 import 'settings_screen.dart';
-import 'updates_screen.dart'; // the Updates tab
+import 'updates_screen.dart';
 import 'widgets/connection_banner.dart';
 
 export '../models/contact.dart';
@@ -49,7 +49,6 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final searchController = TextEditingController();
 
-  // 0 = Chats, 1 = Updates (status)
   int _tab = 0;
 
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -87,15 +86,13 @@ class _HomeScreenState extends State<HomeScreen> {
     SessionHelper.saveSession(widget.email);
     IncomingMessageNotifier.start();
     TaskService.startListening();
-    MessageSyncService.start(); // watches the internet + sends waiting messages
+    MessageSyncService.start();
 
-    //this is schedules pending-chat navigation after the first frame has neem rendered
     WidgetsBinding.instance.addPostFrameCallback(
           (_) => PushService.openPendingChat(),
     );
   }
 
-  //dispose all the content means we can remove the data  permanently widget tree
   @override
   void dispose() {
     MessageSyncService.stop();
@@ -103,12 +100,12 @@ class _HomeScreenState extends State<HomeScreen> {
     TaskService.stopListening();
     searchController.dispose();
     _contactsProvider.removeListener(_watchContactChats);
-    _groupsProvider.dispose(); // also stops every group listener
-    _contactsProvider.dispose(); // also stops the Firebase listener
+    _groupsProvider.dispose();
+    _contactsProvider.dispose();
     _selection.dispose();
-    _chatList.dispose(); // also stops every last-message listener
-    _profile.dispose(); // also stops the profile photo listener
-    _updates.dispose(); // also stops the status listeners
+    _chatList.dispose();
+    _profile.dispose();
+    _updates.dispose();
     super.dispose();
   }
 
@@ -118,8 +115,6 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  // Displays a readable timestamp beside each chat
-  // (3:05 pm in English; the language's own style in the others)
   String _formatListTime(int ms) {
     final t = DateTime.fromMillisecondsSinceEpoch(ms);
     final now = DateTime.now();
@@ -133,7 +128,6 @@ class _HomeScreenState extends State<HomeScreen> {
         try {
           return DateFormat.jm(code).format(t);
         } catch (_) {
-          // fall through to the English style below
         }
       }
       final hour = t.hour % 12 == 0 ? 12 : t.hour % 12;
@@ -146,7 +140,6 @@ class _HomeScreenState extends State<HomeScreen> {
       try {
         return DateFormat.yMd(code).format(t);
       } catch (_) {
-        // fall through to the English style below
       }
     }
     return '${t.day}/${t.month}/${t.year}';
@@ -230,8 +223,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // the time on top, and a small dot below it when the chat has an
-  // unread message (like WhatsApp's green count, but a dot, no number)
   Widget? _buildTrailing(
       String chatId, {
         required bool isGroup,
@@ -253,7 +244,7 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.only(top: 4),
             child: SizedBox(
               width: 12,
-              height: 20, // same height as the last message line
+              height: 20,
               child: Center(
                 child: Container(
                   width: 12,
@@ -271,7 +262,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _deleteSelected() async {
-    final ids = _selection.selectedIds; // a copy of the selected chat ids
+    final ids = _selection.selectedIds;
     if (_currentUid == null || ids.isEmpty) return;
 
     final l = context.l10n;
@@ -341,9 +332,8 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  // Archive the selected chats: only a flag is saved, no message is touched
   Future<void> _archiveSelected() async {
-    final ids = _selection.selectedIds; // a copy of the selected chat ids
+    final ids = _selection.selectedIds;
     if (_currentUid == null || ids.isEmpty) return;
 
     final l = context.l10n;
@@ -372,7 +362,6 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  // New group: pick members -> type the name -> open the new group chat
   Future<void> openNewGroup() async {
     final result = await Navigator.push<Object>(
       context,
@@ -397,7 +386,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // the "+" button: New group / New contact (like WhatsApp's "New chat")
   Future<void> _openNewChatSheet() async {
     final l = context.l10n;
     final p = context.palette;
@@ -470,7 +458,6 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  // one group row in the list
   Widget _buildGroupTile(GroupItem group) {
     final p = context.palette;
     return ListTile(
@@ -491,13 +478,11 @@ class _HomeScreenState extends State<HomeScreen> {
           fontWeight: FontWeight.w600,
         ),
       ),
-      // the last message (or the member count when there is none)
       subtitle: _buildLastLine(
         group.id,
         context.l10n.membersCount(group.members.length),
         isGroup: true,
       ),
-      // the time + a small dot when there is an unread message
       trailing: _buildTrailing(group.id, isGroup: true),
       onLongPress: () => _selection.toggle(group.id),
       onTap: _selection.isSelecting
@@ -506,7 +491,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // one contact row in the list
   Widget _buildContactTile(Contact contact) {
     final p = context.palette;
     final chatId = _chatList.chatIdWith(contact.id);
@@ -515,7 +499,6 @@ class _HomeScreenState extends State<HomeScreen> {
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       tileColor: _selection.isSelected(chatId) ? p.selectedTile : null,
       leading: StreamBuilder<DatabaseEvent>(
-        // This listener receives DP changes from the contact's public profile.
         stream:
         _database.ref('publicProfiles/${contact.id}/photoBase64').onValue,
         builder: (context, snapshot) {
@@ -560,9 +543,7 @@ class _HomeScreenState extends State<HomeScreen> {
           fontWeight: FontWeight.w600,
         ),
       ),
-      // the last message (the phone number is no longer shown here)
       subtitle: _buildLastLine(chatId, context.l10n.tapToStartChatting),
-      // the time + a small dot when there is an unread message
       trailing: _buildTrailing(
         chatId,
         isGroup: false,
@@ -570,7 +551,6 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       onLongPress: () => _selection.toggle(chatId),
       onTap: () {
-        // in delete mode a tap selects / unselects the chat
         if (_selection.isSelecting) {
           _selection.toggle(chatId);
           return;
@@ -591,7 +571,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // one row of the list, group or contact (also used by the Archived screen)
   Widget _buildRowTile(ChatRow row) {
     if (row.group != null) return _buildGroupTile(row.group!);
     return _buildContactTile(row.contact!);
@@ -613,7 +592,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // the "Archived" row at the top of the chat list
   Widget _buildArchivedRow() {
     final p = context.palette;
     final l = context.l10n;
@@ -638,7 +616,6 @@ class _HomeScreenState extends State<HomeScreen> {
           fontWeight: FontWeight.w600,
         ),
       ),
-      // small "New" label on the right, no number
       trailing: hasUnread
           ? Semantics(
         label: l.archivedUnreadLabel,
@@ -663,7 +640,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // the Archived row (only when something is archived) + the main list
   Widget _buildChatList(String searchText) {
     final showArchived = searchText.isEmpty &&
         _chatList
@@ -686,7 +662,6 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildMainChatList(String searchText) {
     final p = context.palette;
 
-    // the provider decides which rows to show and in which order
     final rows = _chatList.buildRows(
       contacts: _contactsProvider.contacts,
       groups: _groupsProvider.groups,
@@ -731,7 +706,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // the round picture in the top right corner (opens Settings)
   Widget _buildProfileButton() {
     return GestureDetector(
       onTap: () async {
@@ -741,7 +715,6 @@ class _HomeScreenState extends State<HomeScreen> {
             builder: (_) => SettingsScreen(email: widget.email),
           ),
         );
-        // Settings may have saved a new picture
         _profile.reload();
       },
       child: Container(
@@ -750,7 +723,6 @@ class _HomeScreenState extends State<HomeScreen> {
           color: Colors.white,
           shape: BoxShape.circle,
         ),
-        // only this small avatar rebuilds when the picture changes
         child: Consumer<ProfileProvider>(
           builder: (_, profile, _) {
             final initial =
@@ -817,10 +789,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final statusContacts = contacts
         .map((c) => StatusContact(id: c.id, name: c.name, color: c.color))
         .toList();
-    _updates.setContacts(statusContacts); // does nothing if unchanged
+    _updates.setContacts(statusContacts);
 
     return PopScope(
-      // the phone's back button leaves delete mode first
       canPop: !selecting,
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop && selecting) _selection.clear();
@@ -898,8 +869,6 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
 
-        // only the Chats tab has the "New chat" button
-        // (the Updates tab has its own pencil and camera buttons)
         floatingActionButton: _tab != 0
             ? null
             : FloatingActionButton(
@@ -910,13 +879,12 @@ class _HomeScreenState extends State<HomeScreen> {
           child: const Icon(AppIcons.newChat),
         ),
 
-        // bottom bar to switch between Chats and Updates
         bottomNavigationBar: NavigationBar(
           backgroundColor: p.card,
           indicatorColor: p.softGreen,
           selectedIndex: _tab,
           onDestinationSelected: (i) {
-            _selection.clear(); // leaving the tab leaves delete mode
+            _selection.clear();
             setState(() => _tab = i);
           },
           destinations: [

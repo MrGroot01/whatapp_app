@@ -11,7 +11,6 @@ enum CallPhase { starting, ringing, connecting, connected, ended }
 
 enum CallEnd { none, ended, declined, missed }
 
-// One video call. The caller uses startCall(), the receiver uses acceptCall().
 class VideoCallService {
   VideoCallService({
     required this.myUid,
@@ -19,7 +18,6 @@ class VideoCallService {
     this.video = true,
   });
 
-  // how long the phone rings before the caller gives up
   static const int ringSeconds = 45;
 
   final String myUid;
@@ -28,7 +26,6 @@ class VideoCallService {
 
   final FirebaseDatabase _db = FirebaseDatabase.instance;
 
-  // the call screen watches these
   final ValueNotifier<CallPhase> phase = ValueNotifier(CallPhase.starting);
   final ValueNotifier<MediaStream?> localStream = ValueNotifier(null);
   final ValueNotifier<MediaStream?> remoteStream = ValueNotifier(null);
@@ -53,11 +50,8 @@ class VideoCallService {
   DateTime? _connectedAt;
   final List<RTCIceCandidate> _pendingCandidates = [];
 
-  // the chat board of the two people (same rule as the chat screen)
   String get chatId => ([myUid, otherUid]..sort()).join('_');
 
-  // WebRTC uses these servers to help the phones find each other.
-  // A production app should also add a TURN server.
   static const Map<String, dynamic> _configuration = {
     'iceServers': [
       {
@@ -70,7 +64,6 @@ class VideoCallService {
     'sdpSemantics': 'unified-plan',
   };
 
-  // ---------- MEDIA + PEER CONNECTION ----------
   Future<void> _initMedia() async {
     final stream = await navigator.mediaDevices.getUserMedia({
       'audio': true,
@@ -127,7 +120,7 @@ class VideoCallService {
   }
 
   void _setPhase(CallPhase next) {
-    if (phase.value == CallPhase.ended) return; // nothing after the end
+    if (phase.value == CallPhase.ended) return;
     phase.value = next;
   }
 
@@ -157,7 +150,6 @@ class VideoCallService {
     }
   }
 
-  // ---------- CALLER ----------
   Future<String> startCall() async {
     if (myUid.isEmpty || otherUid.isEmpty || myUid == otherUid) {
       throw ArgumentError('Invalid caller or receiver.');
@@ -176,7 +168,6 @@ class VideoCallService {
     _callId = id;
     _callRef = ref;
 
-    // candidates wait until the call exists in Firebase (the rules need that)
     _pc!.onIceCandidate = (RTCIceCandidate c) {
       if (c.candidate == null || _finished) return;
       if (!_callCreated) {
@@ -204,7 +195,6 @@ class VideoCallService {
     }
     _pendingCandidates.clear();
 
-    // this makes the other phone ring
     await _db.ref('users/$otherUid/incomingCalls/$id').set({
       'callerUid': myUid,
       'video': video,
@@ -234,7 +224,6 @@ class VideoCallService {
     return id;
   }
 
-  // ---------- RECEIVER ----------
   Future<void> acceptCall(String callId) async {
     _isCaller = false;
     _callId = callId;
@@ -287,7 +276,6 @@ class VideoCallService {
     _watchCall(ref);
   }
 
-  // used by the incoming call screen when I press Decline
   static Future<void> rejectCall({
     required String callId,
     required String myUid,
@@ -307,7 +295,6 @@ class VideoCallService {
     }
   }
 
-  // ---------- WATCH THE CALL ----------
   void _watchCall(DatabaseReference ref) {
     _callSub = ref.onValue.listen((event) async {
       if (_finished) return;
@@ -353,8 +340,6 @@ class VideoCallService {
     }
   }
 
-  // ---------- END ----------
-  // I press End (or the caller gives up / the screen closes)
   Future<void> hangUp() async {
     if (_finished) return;
     endedByMe = true;
@@ -401,8 +386,6 @@ class VideoCallService {
     return at == null ? 0 : DateTime.now().difference(at).inSeconds;
   }
 
-  // ONLY the caller writes the call message, so it is saved once.
-  // The call id is the message id, so it can never appear twice.
   Future<void> _writeCallLog(CallEnd reason) async {
     final id = _callId;
     if (id == null) return;
@@ -412,7 +395,7 @@ class VideoCallService {
 
     String callStatus;
     String text;
-    int status; // 2 = already read, 0 = unread (a missed call)
+    int status;
 
     if (connected) {
       callStatus = 'ended';
@@ -440,7 +423,6 @@ class VideoCallService {
         'callDurationSec': connected ? durationSeconds : 0,
       }).timeout(const Duration(seconds: 10));
     } catch (e) {
-      // offline: Firebase keeps the write and sends it later
       debugPrint('Call message not confirmed yet: $e');
     }
   }
@@ -453,7 +435,6 @@ class VideoCallService {
     await _callerCandSub?.cancel();
     await _calleeCandSub?.cancel();
 
-    // detach the pictures first, then stop the camera
     final local = localStream.value;
     localStream.value = null;
     remoteStream.value = null;

@@ -17,11 +17,10 @@ class TasksProvider extends ChangeNotifier {
   bool _disposed = false;
 
   bool _loggedIn = true;
-  bool _loading = true; // waiting for the first answer from Firebase
+  bool _loading = true;
   bool _loadError = false;
   TaskFilter _filter = TaskFilter.all;
 
-  // the lists are built once per change, not on every redraw
   List<TaskItem> _all = const [];
   List<TaskItem> _upcoming = const [];
   List<TaskItem> _completed = const [];
@@ -29,16 +28,13 @@ class TasksProvider extends ChangeNotifier {
   List<TaskItem> _byMe = const [];
   List<TaskItem> _shown = const [];
 
-  // ---------- WHAT THE SCREEN READS ----------
   bool get loggedIn => _loggedIn;
   bool get loading => _loading;
   bool get loadError => _loadError;
   TaskFilter get filter => _filter;
 
-  // my account id (the cards need it to know "to me" / "by me")
   String get me => TaskService.myUid ?? '';
 
-  // the list for the chip that is selected: open tasks first, then completed
   List<TaskItem> get shown => _shown;
 
   int get allCount => _all.length;
@@ -47,7 +43,6 @@ class TasksProvider extends ChangeNotifier {
   int get toMeCount => _toMe.length;
   int get byMeCount => _byMe.length;
 
-  // ---------- LIVE TASKS ----------
   void _start() {
     final stream = TaskService.watch();
     if (stream == null) {
@@ -73,7 +68,6 @@ class TasksProvider extends ChangeNotifier {
     );
   }
 
-  // build the five lists, then pick and sort the one that is shown
   void _recompute() {
     final id = me;
 
@@ -103,7 +97,6 @@ class TasksProvider extends ChangeNotifier {
 
     _shown = List<TaskItem>.of(base)
       ..sort((a, b) {
-        // open tasks first (soonest due first), completed last
         if (a.done != b.done) return a.done ? 1 : -1;
         return a.done ? b.due.compareTo(a.due) : a.due.compareTo(b.due);
       });
@@ -116,8 +109,6 @@ class TasksProvider extends ChangeNotifier {
     _safeNotify();
   }
 
-  // ---------- ACTIONS ----------
-  // tick / untick a task
   Future<String?> setDone(TaskItem task, bool done) async {
     try {
       await TaskService.setDone(task, done);
@@ -128,7 +119,6 @@ class TasksProvider extends ChangeNotifier {
     }
   }
 
-  // delete a task (a task I gave to someone is removed for both)
   Future<String?> delete(TaskItem task) async {
     try {
       await TaskService.delete(task);
@@ -139,7 +129,6 @@ class TasksProvider extends ChangeNotifier {
     }
   }
 
-  // ---------- HELPERS ----------
   void _safeNotify() {
     if (!_disposed) notifyListeners();
   }

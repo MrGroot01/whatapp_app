@@ -7,7 +7,6 @@ import 'package:google_fonts/google_fonts.dart';
 import '../core/app_icons.dart';
 import '../core/app_theme.dart';
 
-// one picked document (before it is sent)
 class PickedDoc {
   final String name;
   final String path;
@@ -34,7 +33,6 @@ class PickedDoc {
   }
 }
 
-// what the preview screen gives back when the user taps Send
 class DocumentPreviewResult {
   final List<PickedDoc> files;
   final String caption;
@@ -42,8 +40,6 @@ class DocumentPreviewResult {
   const DocumentPreviewResult({required this.files, required this.caption});
 }
 
-// Shown after picking documents, before they are sent (like WhatsApp):
-// big preview, caption box, thumbnail strip with "+" and the send button.
 class DocumentPreviewScreen extends StatefulWidget {
   final List<PickedDoc> files;
   final int maxBytes;
@@ -256,7 +252,6 @@ class _DocumentPreviewScreenState extends State<DocumentPreviewScreen> {
             ),
           ),
 
-          // CAPTION BOX
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: TextField(
@@ -287,7 +282,6 @@ class _DocumentPreviewScreenState extends State<DocumentPreviewScreen> {
           const SizedBox(height: 12),
           Divider(height: 1, color: p.divider),
 
-          // THUMBNAIL STRIP + "+" + SEND
           SafeArea(
             top: false,
             child: Padding(

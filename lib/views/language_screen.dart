@@ -6,7 +6,6 @@ import '../core/app_localization.dart';
 import '../core/app_theme.dart';
 import '../providers/locale_provider.dart';
 
-// The list of app languages. Tapping one changes the whole app at once.
 class LanguageScreen extends StatelessWidget {
   const LanguageScreen({super.key});
 
@@ -14,9 +13,8 @@ class LanguageScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final p = context.palette;
-    // rebuilds when the language changes
     final state = context.watch<LocaleProvider>();
-    final current = state.locale?.languageCode; // null = system default
+    final current = state.locale?.languageCode;
 
     Widget option({
       required String title,
@@ -55,7 +53,6 @@ class LanguageScreen extends StatelessWidget {
           color: p.softDivider,
         ),
         option(
-          // each language is shown in its own letters
           title: LocaleProvider.nativeNames[locale.languageCode] ??
               locale.languageCode,
           selected: current == locale.languageCode,

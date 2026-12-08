@@ -2,21 +2,17 @@ import 'package:flutter/material.dart';
 
 import 'app_strings.dart';
 
-// The app name. It comes from AppStrings, so it lives in ONE place.
 class AppBrand {
   static const String name = AppStrings.appName;
   static const String tagline = AppStrings.tagline;
 }
 
-// Every colour of the app, in one place.
 class AppColors {
-  // ---------- BRAND ----------
   static const Color emerald = Color(0xFF0B6B57);
   static const Color emeraldLight = Color(0xFF1AA386);
   static const Color gold = Color(0xFFC9A24B);
   static const Color goldLight = Color(0xFFF2D98B);
 
-  // ---------- SURFACES ----------
   static const Color background = Color(0xFFF7F4EE);
   static const Color card = Color(0xFFFFFFFF);
   static const Color softGreen = Color(0xFFE3F1ED);
@@ -25,32 +21,26 @@ class AppColors {
   static const Color bubbleMine = Color(0xFFD9F2E7);
   static const Color selectedTile = Color(0xFFD9F2E7);
 
-  // ---------- TEXT ----------
   static const Color textDark = Color(0xFF1C2B2A);
   static const Color textSoft = Color(0xFF6B7A78);
   static const Color bodyText = Color(0xFF4F5E5C);
   static const Color hint = Color(0xFFB8C2C0);
 
-  // ---------- LINES ----------
   static const Color border = Color(0xFFE3DED2);
   static const Color divider = Color(0xFFE9E4D8);
   static const Color softDivider = Color(0xFFEFEBE0);
 
-  // ---------- SHADOW ----------
   static const Color shadow = Color(0x14000000);
 
-  // ---------- TEXT ON THE GREEN HEADER ----------
   static const Color onEmeraldStrong = Color(0xE6FFFFFF);
   static const Color onEmeraldSoft = Color(0xCCFFFFFF);
   static const Color onEmeraldHint = Color(0xB3FFFFFF);
 
-  // ---------- STATUS ----------
   static const Color error = Color(0xFFD94B4B);
   static const Color errorBackground = Color(0xFFFCEAEA);
   static const Color tickRead = Color(0xFF34A7E0);
   static const Color tickGrey = Color(0xFF8A9A98);
 
-  // ---------- CHAT ----------
   static const Color bubbleTheirs = Color(0xFFFFFFFF);
   static const Color quoteOther = Color(0xFFAC44CF);
   static const Color quoteBackground = Color(0x0F000000);
@@ -61,34 +51,26 @@ class AppColors {
   static const Color highlight = Color(0xFFFFE58F);
   static const Color highlightCurrent = Color(0xFFFFB84D);
 
-  // attach menu circles
   static const Color attachDocument = Color(0xFF5F66CD);
   static const Color attachCamera = Color(0xFFD3396D);
   static const Color attachGallery = Color(0xFFAC44CF);
   static const Color attachContact = Color(0xFF0795DC);
   static const Color attachLocation = Color(0xFF1FA855);
 
-  // ---------- PROFILE ----------
   static const Color mutedText = Color(0xFF9AA5A3);
   static const Color buttonDisabledGrey = Color(0xFFB8C2C0);
 
-  // ---------- GROUP INFO ----------
   static const Color plainBackground = Color(0xFFF7F7F7);
 
-  // ---------- GROUP MEMBER PICKER ----------
   static const Color removeBadge = Color(0xFF8A9A98);
 
-  // ---------- STATUS VIEWER ----------
   static const Color statusScrim = Color(0x99000000);
   static const Color statusScrimClear = Color(0x00000000);
 
-  // ---------- STATUS RING ----------
   static const Color statusRingSeen = Color(0xFFB8C2C0);
 
-  // ---------- CONTACT INFO ----------
   static const Color dangerRed = Color(0xFFF44336);
 
-  // ---------- CALL ----------
   static const Color callPanel = Color(0xCC17201D);
   static const Color callButtonBg = Color(0x26FFFFFF);
   static const Color callEndRed = Color(0xFFF0145A);
@@ -99,7 +81,6 @@ class AppColors {
   static const Color callShade = Color(0x99000000);
   static const Color callShadeClear = Color(0x00000000);
 
-  // ---------- CHAT MEDIA ----------
   static const Color filePdf = Color(0xFFE53935);
   static const Color fileDoc = Color(0xFF1E88E5);
   static const Color fileSheet = Color(0xFF43A047);
@@ -108,49 +89,36 @@ class AppColors {
   static const Color emptyIcon = Color(0xFFCFC9BA);
   static const Color linkBlue = Color(0xFF1E6FD9);
 
-  // ---------- START FLOW ----------
   static const Color shadowMedium = Color(0x33000000);
   static const Color splashShadow = Color(0x44000000);
   static const Color otpBannerBorder = Color(0x800B6B57);
 
-  // ---------- CREATE TASK ----------
   static const Color taskSourceBox = Color(0xFFE7F0EC);
 }
 
-// ---------------------------------------------------------------------------
-// The colours that CHANGE with the theme (light / dark).
-// AppColors above contains the original fixed colour values.
-// Screens that follow the selected theme use context.palette.xxx.
-// ---------------------------------------------------------------------------
 @immutable
 class AppPalette extends ThemeExtension<AppPalette> {
-  // ---------- GENERAL ----------
   final Color background;
   final Color card;
   final Color softGreen;
   final Color lockedFill;
   final Color plainBackground;
 
-  // ---------- TEXT ----------
   final Color textDark;
   final Color textSoft;
   final Color bodyText;
   final Color hint;
   final Color mutedText;
 
-  // ---------- LINES AND SHADOWS ----------
   final Color border;
   final Color divider;
   final Color softDivider;
   final Color shadow;
 
-  // ---------- STATUS ----------
   final Color errorBackground;
 
-  // ---------- BRAND ----------
   final Color accent;
 
-  // ---------- CHAT ----------
   final Color sheetHandle;
   final Color buttonDisabled;
   final Color searchFill;
@@ -161,10 +129,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color noticeYellow;
   final Color selectedTile;
 
-  // ---------- MEDIA ----------
   final Color emptyIcon;
 
-  // ---------- CREATE TASK ----------
   final Color taskSourceBox;
 
   const AppPalette({
@@ -232,7 +198,6 @@ class AppPalette extends ThemeExtension<AppPalette> {
     taskSourceBox: AppColors.taskSourceBox,
   );
 
-  // ---------- DARK PALETTE ----------
   static const AppPalette dark = AppPalette(
     background: Color(0xFF0F1715),
     card: Color(0xFF1A2523),
@@ -334,8 +299,6 @@ class AppPalette extends ThemeExtension<AppPalette> {
     );
   }
 
-  // ---------- LERP ----------
-  // Used by Flutter to smoothly transition between themes.
   @override
   AppPalette lerp(ThemeExtension<AppPalette>? other, double t) {
     if (other is! AppPalette) return this;
@@ -379,7 +342,6 @@ class AppPalette extends ThemeExtension<AppPalette> {
   }
 }
 
-// Short way to read the palette: context.palette.card
 extension AppPaletteContext on BuildContext {
   AppPalette get palette =>
       Theme.of(this).extension<AppPalette>() ?? AppPalette.light;
@@ -388,7 +350,6 @@ extension AppPaletteContext on BuildContext {
 class AppTheme {
   static const Color _seed = Color(0xFF25D366);
 
-  // Poppins typography.
   static const TextTheme _textTheme = TextTheme(
     displayLarge: TextStyle(
       fontFamily: 'Poppins',
@@ -433,7 +394,6 @@ class AppTheme {
       dividerColor: p.divider,
       textTheme: _textTheme,
 
-      // dialogs, sheets, popup menus and snackbars turn dark by themselves
       dialogTheme: DialogThemeData(backgroundColor: p.card),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: p.card,

@@ -117,9 +117,6 @@ class _SignupScreenState extends State<SignupScreen> {
     }
   }
 
-  // ---------- PHONE NUMBER CHECKS ----------
-
-  // true = free, false = already used, null = could not check
   Future<bool?> _isPhoneFree(String phoneKey) async {
     try {
       final snap = await FirebaseDatabase.instance
@@ -133,8 +130,6 @@ class _SignupScreenState extends State<SignupScreen> {
     }
   }
 
-  // write phoneIndex/{key} = uid (the rules allow this only once per number)
-  // returns null when it worked, otherwise the message to show
   Future<String?> _claimPhone(
       String phoneKey,
       String uid,
@@ -156,11 +151,9 @@ class _SignupScreenState extends State<SignupScreen> {
     }
   }
 
-  // ---------- REGISTER: account -> phone check -> OTP -> Login ----------
   Future<void> onRegisterPressed() async {
     if (!formKey.currentState!.validate()) return;
 
-    // read the texts now (before any "await")
     final l = context.l10n;
 
     setState(() {
@@ -174,8 +167,6 @@ class _SignupScreenState extends State<SignupScreen> {
     final code = countryCode;
     final phoneKey = PhoneHelper.indexKey(code, phone);
 
-    // STEP 1: create the Firebase account.
-    // This also checks that the email is new, before we ask for an OTP.
     User? created;
     try {
       final credential =
@@ -210,11 +201,9 @@ class _SignupScreenState extends State<SignupScreen> {
       return;
     }
 
-    // STEP 1b: is the phone number free? (reading needs a signed-in user,
-    // so we check right after the account is created)
     final phoneFree = await _isPhoneFree(phoneKey);
     if (phoneFree != true) {
-      await _cancelSignup(newUser); // no half-created account is left behind
+      await _cancelSignup(newUser);
       if (!mounted) return;
       setState(() {
         isLoading = false;
@@ -228,7 +217,6 @@ class _SignupScreenState extends State<SignupScreen> {
     if (!mounted) return;
     setState(() => isLoading = false);
 
-    // STEP 2: make a 4-digit OTP and open the OTP screen
     final otp = (Random().nextInt(9000) + 1000).toString();
     debugPrint('OTP for $email: $otp');
 
@@ -239,7 +227,6 @@ class _SignupScreenState extends State<SignupScreen> {
       ),
     );
 
-    // STEP 3: the user pressed Back -> remove the account we just made
     if (verified != true) {
       await _cancelSignup(newUser);
       if (!mounted) return;
@@ -249,10 +236,8 @@ class _SignupScreenState extends State<SignupScreen> {
       return;
     }
 
-    // show the loading circle while the profile is being saved
     if (mounted) setState(() => isLoading = true);
 
-    // STEP 4a: the OTP was correct -> claim the phone number (write once)
     final claimError = await _claimPhone(phoneKey, newUser.uid, l);
     if (claimError != null) {
       await _cancelSignup(newUser);
@@ -264,7 +249,6 @@ class _SignupScreenState extends State<SignupScreen> {
       return;
     }
 
-    // STEP 4b: save the name and the public profile (with the phone)
     try {
       await newUser.updateDisplayName(nickname);
     } catch (e) {
@@ -292,17 +276,15 @@ class _SignupScreenState extends State<SignupScreen> {
       }
     }
 
-    // sign out, so the user comes back to the Login screen
     await FirebaseAuth.instance.signOut();
 
     if (!mounted) return;
     Navigator.pop(context, email);
   }
 
-  // delete the half-made account (used when sign-up is cancelled or fails)
   Future<void> _cancelSignup(User user) async {
     try {
-      await user.delete(); // this also signs the user out
+      await user.delete();
     } catch (e) {
       debugPrint('Could not delete the unverified account: $e');
       await FirebaseAuth.instance.signOut();
@@ -462,7 +444,6 @@ class _SignupScreenState extends State<SignupScreen> {
                   ),
                   const SizedBox(height: 16),
 
-                  // Country code + phone number
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

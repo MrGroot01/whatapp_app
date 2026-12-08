@@ -43,7 +43,6 @@ class LastMessage {
       preview: preview,
       type: type,
       senderId: (d['senderId'] ?? '').toString(),
-      // a message that is still being saved has no server time yet
       timeMs: ts is num ? ts.toInt() : DateTime.now().millisecondsSinceEpoch,
       status: st is num ? st.toInt() : 0,
       expireAtMs: ex is num ? ex.toInt() : 0,
