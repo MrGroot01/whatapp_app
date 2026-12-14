@@ -706,6 +706,15 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Future<void> _openSettings() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => SettingsScreen(email: widget.email),
+      ),
+    );
+    _profile.reload();
+  }
+
   Widget _buildProfileButton() {
     return GestureDetector(
       onTap: () async {
@@ -772,6 +781,7 @@ class _HomeScreenState extends State<HomeScreen> {
             _,
             ) =>
             _buildScaffold(selection, contactsState, groupsState),
+
       ),
     );
   }
@@ -798,7 +808,9 @@ class _HomeScreenState extends State<HomeScreen> {
       },
       child: Scaffold(
         backgroundColor: p.background,
-        appBar: AppBar(
+
+        appBar:_tab == 2
+            ? null:  AppBar(
           backgroundColor: AppColors.emerald,
           foregroundColor: Colors.white,
           elevation: 0,
@@ -883,8 +895,8 @@ class _HomeScreenState extends State<HomeScreen> {
           backgroundColor: p.card,
           indicatorColor: p.softGreen,
           selectedIndex: _tab,
+
           onDestinationSelected: (i) {
-            _selection.clear();
             setState(() => _tab = i);
           },
           destinations: [
@@ -895,6 +907,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 color: p.accent,
               ),
               label: l.chats,
+
             ),
             NavigationDestination(
               icon: ListenableBuilder(
@@ -922,13 +935,22 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               label: l.updates,
             ),
+
+              NavigationDestination(
+                  icon: const Icon(AppIcons.settings),
+                  selectedIcon: Icon(AppIcons.settingsSelected,color: p.accent,),
+                  label: l.settingsTitle,
+              ),
           ],
         ),
 
+
         // Updates tab shows the status screen
-        body: _tab == 1
-            ? UpdatesScreen(provider: _updates)
-            : Column(
+        body: _tab == 2
+          ? SettingsScreen(email: widget.email, embedded: true)
+        : _tab == 1
+          ? UpdatesScreen(provider: _updates)
+        : Column(
           children: [
             Consumer<SearchProvider>(
               builder: (_, search, _) {

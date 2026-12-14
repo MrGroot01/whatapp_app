@@ -17,6 +17,8 @@ import '../models/starred_message.dart';
 import 'chat_screen.dart';
 import 'starred_messages_screen.dart';
 import '../services/starred_service.dart';
+import 'account_screen.dart';
+
 
 class SettingsItem {
   final IconData icon;
@@ -29,22 +31,24 @@ class SettingsItem {
 
 class SettingsScreen extends StatelessWidget {
   final String email;
+  final bool embedded;
 
-  const SettingsScreen({super.key, required this.email});
+  const SettingsScreen({super.key, required this.email, this.embedded = false});
 
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (_) => AccountProvider(fallbackEmail: email),
-      child: _SettingsView(email: email),
+      child: _SettingsView(email: email, embedded: embedded),
     );
   }
 }
 
 class _SettingsView extends StatefulWidget {
   final String email;
+  final bool embedded;
 
-  const _SettingsView({required this.email});
+  const _SettingsView({required this.email, this.embedded = false});
 
   @override
   State<_SettingsView> createState() => _SettingsViewState();
@@ -123,6 +127,13 @@ class _SettingsViewState extends State<_SettingsView> {
       MaterialPageRoute(builder: (_) => const LanguageScreen()),
     );
   }
+  void _openAccount() {
+    debugPrint('Account tapped');
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const AccountScreen()),
+    );
+  }
 
   Future<void> _shareApp() async {
     final l = context.l10n;
@@ -137,6 +148,7 @@ class _SettingsViewState extends State<_SettingsView> {
   }
 
   VoidCallback? _actionFor(SettingsItem item) {
+    if (item.id == 'account') return _openAccount;
     if (item.id == 'language') return _openLanguage;
     if (item.id == 'theme') return _chooseTheme;
     if (item.id == 'starred') return _openStarred;
@@ -359,7 +371,10 @@ class _SettingsViewState extends State<_SettingsView> {
         item.subtitle,
         style: TextStyle(color: p.textSoft, fontSize: 13.5),
       ),
-      onTap: onTap ?? () {},
+      onTap: () {
+        debugPrint('Row Tapped: id="${item.id}" title="${item.title}"');
+        (onTap ?? () {})();
+      },
     );
   }
 
@@ -381,11 +396,7 @@ class _SettingsViewState extends State<_SettingsView> {
     final fullPhone = account.fullPhone;
 
     final items = <SettingsItem>[
-      SettingsItem(
-        AppIcons.settingsAccount,
-        l.settingsAccount,
-        l.settingsAccountSub,
-      ),
+
       SettingsItem(
         AppIcons.settingsPrivacy,
         l.settingsPrivacy,
@@ -425,11 +436,18 @@ class _SettingsViewState extends State<_SettingsView> {
         id: 'language',
       ),
       SettingsItem(
+        AppIcons.settingsAccount,
+        l.settingsAccount,
+        l.settingsAccountSub,
+        id: 'account',
+      ),
+      SettingsItem(
         Icons.share_outlined,
         l.shareApp,
         l.shareAppSub,
         id: 'share',
       ),
+
       SettingsItem(
         AppIcons.settingsHelp,
         l.settingsHelp,
@@ -446,29 +464,40 @@ class _SettingsViewState extends State<_SettingsView> {
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
-          Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [AppColors.emerald, AppColors.emeraldLight],
-              ),
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(40),
-                bottomRight: Radius.circular(40),
-              ),
+          // ---------- WHITE HEADER ----------
+      Container(
+      decoration:  BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [AppColors.emerald, AppColors.emeraldLight],
+      ),
+      borderRadius:  BorderRadius.only(
+        bottomLeft: Radius.circular(40),
+        bottomRight: Radius.circular(40),
+      ),
+              boxShadow: [
+                BoxShadow(
+                  color: p.shadow,
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
             child: SafeArea(
               bottom: false,
               child: Column(
                 children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: IconButton(
-                      icon: const Icon(AppIcons.back, color: Colors.white),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                  ),
+                  if (!widget.embedded)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: IconButton(
+                        icon: const Icon(AppIcons.back, color: Colors.white),
+                        onPressed: () => Navigator.pop(context),
+                      ),
+                    )
+                  else
+                    const SizedBox(height: 16),
 
                   Stack(
                     children: [
@@ -494,7 +523,7 @@ class _SettingsViewState extends State<_SettingsView> {
                           onTap: account.uploadingPhoto ? null : _changePhoto,
                           child: Container(
                             padding: const EdgeInsets.all(3),
-                            decoration: const BoxDecoration(
+                            decoration: BoxDecoration(
                               color: Colors.white,
                               shape: BoxShape.circle,
                             ),
@@ -532,7 +561,7 @@ class _SettingsViewState extends State<_SettingsView> {
                           Text(
                             displayName,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: Colors.white,
                               fontSize: 24,
                               fontWeight: FontWeight.w700,
@@ -551,7 +580,7 @@ class _SettingsViewState extends State<_SettingsView> {
                           const SizedBox(height: 4),
                           Text(
                             account.email,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.onEmeraldSoft,
                               fontSize: 14,
                             ),

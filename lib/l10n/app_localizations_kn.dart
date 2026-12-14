@@ -1745,4 +1745,10 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get exportFailed => 'PDF ತಯಾರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get accountScreenEmpty => 'No account found';
 }

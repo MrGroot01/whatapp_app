@@ -56,6 +56,10 @@ class AppIcons {
   static const IconData settingsStorage = Icons.storage_outlined;
   static const IconData settingsLanguage = Icons.language;
   static const IconData settingsHelp = Icons.help_outline;
+  static const IconData settings = Icons.settings_outlined;
+  static const IconData settingsSelected = Icons.settings;
+
+
 
   static const IconData call = Icons.call;
   static const IconData more = Icons.more_vert;

@@ -1749,4 +1749,10 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get exportFailed => 'PDF ഉണ്ടാക്കാൻ കഴിഞ്ഞില്ല';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get accountScreenEmpty => 'No account found';
 }

@@ -1748,4 +1748,10 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get exportFailed => 'PDF உருவாக்க முடியவில்லை';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get accountScreenEmpty => 'No account found';
 }

@@ -1727,4 +1727,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get exportFailed => 'PDF नहीं बना सके';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get accountScreenEmpty => 'No account found';
 }

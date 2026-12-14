@@ -623,6 +623,8 @@
               "exportButton": "Export",
               "exportNoMessages": "No messages in this date range",
               "exportCreating": "Creating PDF...",
-              "exportFailed": "Could not create the PDF"
+              "exportFailed": "Could not create the PDF",
+              "settingsTitle":"Settings",
+              "accountScreenEmpty": "No account found"
         }
 

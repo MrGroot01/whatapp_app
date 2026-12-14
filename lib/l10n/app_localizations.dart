@@ -3093,6 +3093,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not create the PDF'**
   String get exportFailed;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @accountScreenEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No account found'**
+  String get accountScreenEmpty;
 }
 
 class _AppLocalizationsDelegate
