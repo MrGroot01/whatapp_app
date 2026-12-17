@@ -1,18 +1,14 @@
 import 'package:flutter/material.dart';
-
 import '../core/app_localization.dart';
 import '../core/app_theme.dart';
-
 
 class AccountScreen extends StatelessWidget {
   const AccountScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // TODO: implement build
     final l = context.l10n;
     final p = context.palette;
-
     return Scaffold(
       backgroundColor: p.background,
       appBar: AppBar(

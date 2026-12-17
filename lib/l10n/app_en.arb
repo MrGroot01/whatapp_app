@@ -625,6 +625,9 @@
               "exportCreating": "Creating PDF...",
               "exportFailed": "Could not create the PDF",
               "settingsTitle":"Settings",
-              "accountScreenEmpty": "No account found"
+              "accountScreenEmpty": "No account found",
+              "storageDataScreenEmpty": "No storage and data found",
+              "notificationScreenEmpty":"No notifications",
+              "chatSettingEmpty":"No chats"
         }
 

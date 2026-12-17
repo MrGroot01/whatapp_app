@@ -3105,6 +3105,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No account found'**
   String get accountScreenEmpty;
+
+  /// No description provided for @storageDataScreenEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No storage and data found'**
+  String get storageDataScreenEmpty;
+
+  /// No description provided for @notificationScreenEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications'**
+  String get notificationScreenEmpty;
+
+  /// No description provided for @chatSettingEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No chats'**
+  String get chatSettingEmpty;
 }
 
 class _AppLocalizationsDelegate

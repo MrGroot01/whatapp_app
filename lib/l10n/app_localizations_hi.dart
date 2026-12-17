@@ -1733,4 +1733,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get accountScreenEmpty => 'No account found';
+
+  @override
+  String get storageDataScreenEmpty => 'No storage and data found';
+
+  @override
+  String get notificationScreenEmpty => 'No notifications';
+
+  @override
+  String get chatSettingEmpty => 'No chats';
 }

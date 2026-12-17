@@ -18,7 +18,9 @@ import 'chat_screen.dart';
 import 'starred_messages_screen.dart';
 import '../services/starred_service.dart';
 import 'account_screen.dart';
-
+import 'storage_data_screen.dart';
+import 'notification_screen.dart';
+import 'chat_setting.dart';
 
 class SettingsItem {
   final IconData icon;
@@ -128,10 +130,27 @@ class _SettingsViewState extends State<_SettingsView> {
     );
   }
   void _openAccount() {
-    debugPrint('Account tapped');
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const AccountScreen()),
+    );
+  }
+  void _openStorageData() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const StorageDataScreen()),
+    );
+  }
+  void _openNotification() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const NotificationScreen()),
+    );
+  }
+  void _openChatSetting() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const ChatSetting()),
     );
   }
 
@@ -149,6 +168,9 @@ class _SettingsViewState extends State<_SettingsView> {
 
   VoidCallback? _actionFor(SettingsItem item) {
     if (item.id == 'account') return _openAccount;
+    if (item.id == 'storage') return _openStorageData;
+    if (item.id == 'chatSetting') return _openChatSetting;
+    if (item.id == 'notification') return _openNotification;
     if (item.id == 'language') return _openLanguage;
     if (item.id == 'theme') return _chooseTheme;
     if (item.id == 'starred') return _openStarred;
@@ -334,6 +356,7 @@ class _SettingsViewState extends State<_SettingsView> {
       decoration: BoxDecoration(
         color: p.card,
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: p.border), // NEW: thin outline
         boxShadow: [
           BoxShadow(
             color: p.shadow,
@@ -398,49 +421,60 @@ class _SettingsViewState extends State<_SettingsView> {
     final items = <SettingsItem>[
 
       SettingsItem(
+        AppIcons.settingsAccount,
+        l.settingsAccount,
+        l.settingsAccountSub,
+        id: 'account',
+      ),
+
+      SettingsItem(
         AppIcons.settingsPrivacy,
         l.settingsPrivacy,
         l.settingsPrivacySub,
       ),
+
       SettingsItem(
         AppIcons.settingsChats,
         l.chats,
         l.settingsChatsSub,
+        id: 'chatSetting',
       ),
+
       SettingsItem(
         AppIcons.starredMessages,
         l.starredMessages,
         l.starredMessagesSub,
         id: 'starred',
       ),
+
       SettingsItem(
         AppIcons.settingsNotifications,
         l.settingsNotifications,
         l.settingsNotificationsSub,
+        id: 'notification',
       ),
+
       SettingsItem(
         AppIcons.settingsStorage,
         l.settingsStorage,
         l.settingsStorageSub,
+        id: 'storage',
       ),
+
       SettingsItem(
         Icons.brightness_6_outlined,
         l.settingsTheme,
         _themeName(themeMode),
         id: 'theme',
       ),
+
       SettingsItem(
         AppIcons.settingsLanguage,
         l.settingsLanguage,
         languageName,
         id: 'language',
       ),
-      SettingsItem(
-        AppIcons.settingsAccount,
-        l.settingsAccount,
-        l.settingsAccountSub,
-        id: 'account',
-      ),
+
       SettingsItem(
         Icons.share_outlined,
         l.shareApp,
@@ -460,7 +494,7 @@ class _SettingsViewState extends State<_SettingsView> {
         .toList();
 
     return Scaffold(
-      backgroundColor: p.background,
+      backgroundColor: p.card,
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
