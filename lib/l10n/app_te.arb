@@ -524,5 +524,9 @@
                     "exportButton": "ఎగుమతి",
                     "exportNoMessages": "ఈ తేదీ పరిధిలో సందేశాలు లేవు",
                     "exportCreating": "PDF తయారవుతోంది...",
-                    "exportFailed": "PDF తయారు చేయలేకపోయాము"
+                    "exportFailed": "PDF తయారు చేయలేకపోయాము",
+                    "presenceOnline": "ఆన్‌లైన్",
+                    "lastSeenToday": "చివరిసారి ఈ రోజు {time} కి చూశారు",
+                    "lastSeenYesterday": "చివరిసారి నిన్న {time} కి చూశారు",
+                    "lastSeenOn": "చివరిసారి {date} న {time} కి చూశారు"
 }

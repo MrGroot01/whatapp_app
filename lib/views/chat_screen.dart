@@ -38,6 +38,7 @@ import '../providers/voice_input_provider.dart';
 import 'document_preview_screen.dart';
 import 'schedule_message_screen.dart';
 import 'starred_messages_screen.dart';
+import '../services/presence_service.dart';
 
 export '../models/message.dart';
 
@@ -138,6 +139,12 @@ class _ChatScreenState extends State<ChatScreen> {
     if (parts.length != 2) return '';
     return parts[0] == _myUid ? parts[1] : parts[0];
   }
+
+  // the other person's online / last seen (1-to-1 chats only)
+  late final Stream<Presence>? _presenceStream =
+  widget.isGroup || _otherUid.isEmpty
+      ? null
+      : PresenceService.watch(_otherUid);
 
   late final ChatSearchProvider _search = ChatSearchProvider();
   late final GroupChatProvider _group = GroupChatProvider(
@@ -3117,6 +3124,51 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
+  // "online", or "last seen today at 11:20 pm"
+  String _presenceText(Presence? p) {
+    final l = context.l10n;
+    if (p == null) return '';
+    if (p.online) return l.presenceOnline;
+    if (p.lastSeenMs <= 0) return '';
+
+    final t = DateTime.fromMillisecondsSinceEpoch(p.lastSeenMs);
+    final time = formatTime(t);
+    final daysAgo = -_daysFromToday(t);
+
+    if (daysAgo <= 0) return l.lastSeenToday(time);
+    if (daysAgo == 1) return l.lastSeenYesterday(time);
+    return l.lastSeenOn(dayLabel(t), time);
+  }
+
+  // the small line under the contact name in the top bar
+  Widget _buildPresenceLine() {
+    return ValueListenableBuilder<ConnState>(
+      valueListenable: MessageSyncService.connection,
+      builder: (context, conn, _) {
+        // my phone is offline: an old saved "online" would be wrong, hide it
+        if (conn != ConnState.online || _presenceStream == null) {
+          return const SizedBox.shrink();
+        }
+        return StreamBuilder<Presence>(
+          stream: _presenceStream,
+          builder: (context, snapshot) {
+            final text = _presenceText(snapshot.data);
+            if (text.isEmpty) return const SizedBox.shrink();
+            return Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.poppins(
+                color: AppColors.onEmeraldSoft,
+                fontSize: 12,
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   AppBar buildNormalAppBar() {
     final l = context.l10n;
 
@@ -3191,6 +3243,14 @@ class _ChatScreenState extends State<ChatScreen> {
                     ),
                   ),
                   if (widget.isGroup && _group.memberIds.isNotEmpty)
+                    Text(
+                      _group.membersLine,
+                      // ... keep as it is
+                    ),
+
+                  // NEW: online / last seen (1-to-1 chats only)
+                  if (!widget.isGroup && _otherUid.isNotEmpty)
+                    _buildPresenceLine(),
                     Text(
                       _group.membersLine,
                       maxLines: 1,

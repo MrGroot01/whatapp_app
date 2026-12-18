@@ -1763,4 +1763,22 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get chatSettingEmpty => 'No chats';
+
+  @override
+  String get presenceOnline => 'ఆన్‌లైన్';
+
+  @override
+  String lastSeenToday(String time) {
+    return 'చివరిసారి ఈ రోజు $time కి చూశారు';
+  }
+
+  @override
+  String lastSeenYesterday(String time) {
+    return 'చివరిసారి నిన్న $time కి చూశారు';
+  }
+
+  @override
+  String lastSeenOn(String date, String time) {
+    return 'చివరిసారి $date న $time కి చూశారు';
+  }
 }

@@ -527,6 +527,11 @@
                    "exportButton": "एक्सपोर्ट",
                    "exportNoMessages": "इस तारीख सीमा में कोई संदेश नहीं है",
                    "exportCreating": "PDF बनाई जा रही है...",
-                   "exportFailed": "PDF नहीं बना सके"
+                   "exportFailed": "PDF नहीं बना सके",
+
+                   "presenceOnline": "ऑनलाइन",
+                   "lastSeenToday": "अंतिम बार आज {time} पर देखा गया",
+                   "lastSeenYesterday": "अंतिम बार कल {time} पर देखा गया",
+                   "lastSeenOn": "अंतिम बार {date} को {time} पर देखा गया"
 
  }

@@ -1752,4 +1752,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatSettingEmpty => 'No chats';
+
+  @override
+  String get presenceOnline => 'online';
+
+  @override
+  String lastSeenToday(String time) {
+    return 'last seen today at $time';
+  }
+
+  @override
+  String lastSeenYesterday(String time) {
+    return 'last seen yesterday at $time';
+  }
+
+  @override
+  String lastSeenOn(String date, String time) {
+    return 'last seen $date at $time';
+  }
 }

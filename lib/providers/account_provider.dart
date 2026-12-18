@@ -11,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 import '../core/app_text.dart';
 import '../l10n/app_localizations.dart';
 import '../services/database_helper.dart';
+import '../services/presence_service.dart';
 import '../services/fcm_service.dart';
 import '../services/phone_helper.dart';
 
@@ -289,6 +290,8 @@ class AccountProvider extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    await PresenceService.stop(); // write "offline" before signing out
+
     await _profileSub?.cancel();
     _profileSub = null;
 

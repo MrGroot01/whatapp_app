@@ -524,5 +524,9 @@
                   "exportButton": "ಎಕ್ಸ್‌ಪೋರ್ಟ್",
                   "exportNoMessages": "ಈ ದಿನಾಂಕ ಶ್ರೇಣಿಯಲ್ಲಿ ಯಾವುದೇ ಸಂದೇಶಗಳಿಲ್ಲ",
                   "exportCreating": "PDF ತಯಾರಿಸಲಾಗುತ್ತಿದೆ...",
-                  "exportFailed": "PDF ತಯಾರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ"
+                  "exportFailed": "PDF ತಯಾರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ",
+                  "presenceOnline": "ಆನ್‌ಲೈನ್",
+                  "lastSeenToday": "ಕೊನೆಯದಾಗಿ ಇಂದು {time} ಕ್ಕೆ ಕಂಡಿದ್ದಾರೆ",
+                  "lastSeenYesterday": "ಕೊನೆಯದಾಗಿ ನಿನ್ನೆ {time} ಕ್ಕೆ ಕಂಡಿದ್ದಾರೆ",
+                  "lastSeenOn": "ಕೊನೆಯದಾಗಿ {date} {time} ಕ್ಕೆ ಕಂಡಿದ್ದಾರೆ"
 }

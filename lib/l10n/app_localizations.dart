@@ -3123,6 +3123,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No chats'**
   String get chatSettingEmpty;
+
+  /// No description provided for @presenceOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'online'**
+  String get presenceOnline;
+
+  /// No description provided for @lastSeenToday.
+  ///
+  /// In en, this message translates to:
+  /// **'last seen today at {time}'**
+  String lastSeenToday(String time);
+
+  /// No description provided for @lastSeenYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'last seen yesterday at {time}'**
+  String lastSeenYesterday(String time);
+
+  /// No description provided for @lastSeenOn.
+  ///
+  /// In en, this message translates to:
+  /// **'last seen {date} at {time}'**
+  String lastSeenOn(String date, String time);
 }
 
 class _AppLocalizationsDelegate

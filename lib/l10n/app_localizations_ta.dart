@@ -1763,4 +1763,22 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get chatSettingEmpty => 'No chats';
+
+  @override
+  String get presenceOnline => 'ஆன்லைன்';
+
+  @override
+  String lastSeenToday(String time) {
+    return 'கடைசியாக இன்று $time மணிக்குப் பார்த்தது';
+  }
+
+  @override
+  String lastSeenYesterday(String time) {
+    return 'கடைசியாக நேற்று $time மணிக்குப் பார்த்தது';
+  }
+
+  @override
+  String lastSeenOn(String date, String time) {
+    return 'கடைசியாக $date அன்று $time மணிக்குப் பார்த்தது';
+  }
 }

@@ -1760,4 +1760,22 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get chatSettingEmpty => 'No chats';
+
+  @override
+  String get presenceOnline => 'ಆನ್‌ಲೈನ್';
+
+  @override
+  String lastSeenToday(String time) {
+    return 'ಕೊನೆಯದಾಗಿ ಇಂದು $time ಕ್ಕೆ ಕಂಡಿದ್ದಾರೆ';
+  }
+
+  @override
+  String lastSeenYesterday(String time) {
+    return 'ಕೊನೆಯದಾಗಿ ನಿನ್ನೆ $time ಕ್ಕೆ ಕಂಡಿದ್ದಾರೆ';
+  }
+
+  @override
+  String lastSeenOn(String date, String time) {
+    return 'ಕೊನೆಯದಾಗಿ $date $time ಕ್ಕೆ ಕಂಡಿದ್ದಾರೆ';
+  }
 }

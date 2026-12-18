@@ -524,5 +524,9 @@
                     "exportButton": "എക്സ്പോർട്ട്",
                     "exportNoMessages": "ഈ തീയതി പരിധിയിൽ സന്ദേശങ്ങളില്ല",
                     "exportCreating": "PDF തയ്യാറാക്കുന്നു...",
-                    "exportFailed": "PDF ഉണ്ടാക്കാൻ കഴിഞ്ഞില്ല"
+                    "exportFailed": "PDF ഉണ്ടാക്കാൻ കഴിഞ്ഞില്ല",
+                    "presenceOnline": "ഓൺലൈൻ",
+                    "lastSeenToday": "അവസാനം ഇന്ന് {time} ന് കണ്ടു",
+                    "lastSeenYesterday": "അവസാനം ഇന്നലെ {time} ന് കണ്ടു",
+                    "lastSeenOn": "അവസാനം {date} {time} ന് കണ്ടു"
 }

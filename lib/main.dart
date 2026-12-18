@@ -15,6 +15,7 @@ import 'package:provider/provider.dart';
 import 'l10n/app_localizations.dart';
 import 'providers/locale_provider.dart';
 import 'providers/search_provider.dart';
+import 'services/presence_service.dart';
 import 'providers/theme_provider.dart';
 
 Future<void> main() async {
@@ -91,7 +92,8 @@ class _MyAppState extends State<MyApp> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (widget.startupError == null) {
         FcmService.init();
-        PushService.init();
+        PushService.init(); // shows pushes and opens the chat on tap
+        PresenceService.init(); // online / last seen
       }
     });
   }

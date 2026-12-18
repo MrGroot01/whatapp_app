@@ -628,6 +628,13 @@
               "accountScreenEmpty": "No account found",
               "storageDataScreenEmpty": "No storage and data found",
               "notificationScreenEmpty":"No notifications",
-              "chatSettingEmpty":"No chats"
-        }
+              "chatSettingEmpty":"No chats",
+              "presenceOnline": "online",
+              "lastSeenToday": "last seen today at {time}",
+              "@lastSeenToday": { "placeholders": { "time": { "type": "String" } } },
+              "lastSeenYesterday": "last seen yesterday at {time}",
+              "@lastSeenYesterday": { "placeholders": { "time": { "type": "String" } } },
+              "lastSeenOn": "last seen {date} at {time}",
+              "@lastSeenOn": { "placeholders": { "date": { "type": "String" }, "time": { "type": "String" } } }
 
+}

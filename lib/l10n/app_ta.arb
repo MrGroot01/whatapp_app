@@ -417,6 +417,7 @@
     "otpSentTo": "அனுப்பப்பட்ட 4 இலக்கக் குறியீட்டை உள்ளிடவும்\n{email}",
     "enterAllDigits": "4 இலக்கங்களையும் உள்ளிடவும்",
     "wrongOtp": "தவறான OTP, மீண்டும் முயலவும்",
+
     "messages": "செய்திகள்",
     "now": "இப்போது",
     "otpMessage": "உங்கள் {appName} சரிபார்ப்புக் குறியீடு {code}. இதை யாருடனும் பகிர வேண்டாம்.",
@@ -523,5 +524,9 @@
                     "exportButton": "ஏற்றுமதி",
                     "exportNoMessages": "இந்த தேதி வரம்பில் செய்திகள் இல்லை",
                     "exportCreating": "PDF உருவாக்கப்படுகிறது...",
-                    "exportFailed": "PDF உருவாக்க முடியவில்லை"
+                    "exportFailed": "PDF உருவாக்க முடியவில்லை",
+                    "presenceOnline": "ஆன்லைன்",
+                    "lastSeenToday": "கடைசியாக இன்று {time} மணிக்குப் பார்த்தது",
+                    "lastSeenYesterday": "கடைசியாக நேற்று {time} மணிக்குப் பார்த்தது",
+                    "lastSeenOn": "கடைசியாக {date} அன்று {time} மணிக்குப் பார்த்தது"
 }

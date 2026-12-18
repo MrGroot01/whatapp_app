@@ -1742,4 +1742,22 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get chatSettingEmpty => 'No chats';
+
+  @override
+  String get presenceOnline => 'ऑनलाइन';
+
+  @override
+  String lastSeenToday(String time) {
+    return 'अंतिम बार आज $time पर देखा गया';
+  }
+
+  @override
+  String lastSeenYesterday(String time) {
+    return 'अंतिम बार कल $time पर देखा गया';
+  }
+
+  @override
+  String lastSeenOn(String date, String time) {
+    return 'अंतिम बार $date को $time पर देखा गया';
+  }
 }

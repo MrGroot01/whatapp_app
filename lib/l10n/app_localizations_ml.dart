@@ -1764,4 +1764,22 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get chatSettingEmpty => 'No chats';
+
+  @override
+  String get presenceOnline => 'ഓൺലൈൻ';
+
+  @override
+  String lastSeenToday(String time) {
+    return 'അവസാനം ഇന്ന് $time ന് കണ്ടു';
+  }
+
+  @override
+  String lastSeenYesterday(String time) {
+    return 'അവസാനം ഇന്നലെ $time ന് കണ്ടു';
+  }
+
+  @override
+  String lastSeenOn(String date, String time) {
+    return 'അവസാനം $date $time ന് കണ്ടു';
+  }
 }
